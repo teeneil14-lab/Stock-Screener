@@ -4577,6 +4577,7 @@
       <div class="us-bar">
         <span class="us-title" id="us-head">US sizing</span>
         <span id="us-sub" style="font-size:12px;color:var(--text3)"></span>
+        <span id="us-ind" style="display:flex;gap:10px;flex-wrap:wrap;font-size:11px;font-family:'IBM Plex Mono',monospace"></span>
         <span style="flex:1"></span>
         <button class="us-btn on" id="us-tf-d" onclick="usSetTf('D')">Daily</button>
         <button class="us-btn" id="us-tf-w" onclick="usSetTf('W')">Weekly</button>
@@ -18582,7 +18583,8 @@ const US_LINES = [
   { k:'G', name:'Sizing 2 (3W low)', color:'#7c3aed', style:0, drag:true  },
   { k:'H', name:'Target',            color:'#a05c00', style:2, drag:false },
 ];
-const US = { tickers: [], sel: null, tf: 'D', settings: { risk: 650, port: 150000, base: 350000, week: 'auto' } };
+const US = { tickers: [], sel: null, tf: 'D', settings: { risk: 650, port: 150000, base: 350000, week: 'auto', ind: { bb: true, e10: true, e20: true, e50: true, e100: true, macd: true, rsi: true } } };
+let usFloor = -Infinity;   // price axis labels below the visible price range are hidden (that space belongs to MACD / RSI)
 let usChart = null, usSeries = null, usLineObjs = {}, usDrag = null, usSnap = null, usInited = false;
 
 const usR2 = v => Math.round(v * 100) / 100;
@@ -18605,7 +18607,9 @@ function usLoad() {
     const s = JSON.parse(localStorage.getItem(US_KEY) || 'null');
     if (!s) return;
     US.sel = s.sel || null; US.tf = s.tf === 'W' ? 'W' : 'D';
+    const dInd = US.settings.ind;
     Object.assign(US.settings, s.settings || {});
+    US.settings.ind = Object.assign({}, dInd, (s.settings || {}).ind || {});
     const today = usEtDate(Date.now());
     US.tickers = (s.tickers || []).map(t => ({
       sym: t.sym, setup: t.setup || 'Pullback',
@@ -18618,7 +18622,7 @@ function usLoad() {
 
 // ── Data: same Yahoo daily bars (6 months) the Apps Script uses ──
 async function usFetchBars(sym) {
-  const r = await fetch(`/api/yf?ticker=${encodeURIComponent(sym.replace(/\./g, '-'))}&range=6mo&interval=1d`);
+  const r = await fetch(`/api/yf?ticker=${encodeURIComponent(sym.replace(/\./g, '-'))}&range=5y&interval=1d`);
   if (!r.ok) throw new Error('No price data');
   const j = await r.json();
   const res = j?.chart?.result?.[0];
@@ -18794,6 +18798,7 @@ function usWeekly(bars) {
 function usBuildChart() {
   const el = document.getElementById('us-chart'), msg = document.getElementById('us-chart-msg');
   if (usChart) { usChart.remove(); usChart = null; usSeries = null; usLineObjs = {}; }
+  usFloor = -Infinity;
   const t = usCur();
   document.getElementById('us-head').textContent = t ? t.sym : 'US sizing';
   document.getElementById('us-tf-d').classList.toggle('on', US.tf === 'D');
@@ -18814,6 +18819,7 @@ function usBuildChart() {
   usSeries = usChart.addCandlestickSeries({
     upColor: '#0a7c4e', downColor: '#c82828', borderVisible: false, wickUpColor: '#0a7c4e', wickDownColor: '#c82828',
     priceLineVisible: false,
+    priceFormat: { type: 'custom', minMove: 0.01, formatter: p => p < usFloor - 1e-6 ? '' : Number(p).toFixed(2) },
     // Keep every level on screen even if it sits outside the candles
     autoscaleInfoProvider: orig => {
       const r = orig(); const L = usSnap || usLv();
@@ -18822,12 +18828,95 @@ function usBuildChart() {
       const vals = [L.C, L.D, L.E, L.F, L.G, c.H].filter(v => isFinite(v));
       r.priceRange.minValue = Math.min(r.priceRange.minValue, ...vals);
       r.priceRange.maxValue = Math.max(r.priceRange.maxValue, ...vals);
+      usFloor = r.priceRange.minValue;
       return r;
     },
   });
-  usSeries.setData(US.tf === 'W' ? usWeekly(t.bars) : t.bars.map(b => ({ time: b.d, open: b.o, high: b.h, low: b.l, close: b.c })));
+  const data = US.tf === 'W' ? usWeekly(t.bars) : t.bars.map(b => ({ time: b.d, open: b.o, high: b.h, low: b.l, close: b.c }));
+  usSeries.setData(data);
+  usAddIndicators(data);
   usUpdateLines();
-  usChart.timeScale().fitContent();
+  const nShow = US.tf === 'W' ? 70 : 130;
+  usChart.timeScale().setVisibleLogicalRange({ from: Math.max(0, data.length - nShow), to: data.length + 4 });
+}
+
+// ── Indicators (drawn on whatever timeframe is showing: Daily or Weekly) ──
+const US_IND = [
+  ['bb',   'BB 20,2', '#6b7280'], ['e10', 'EMA 10', '#f59e0b'], ['e20', 'EMA 20', '#0ea5e9'],
+  ['e50',  'EMA 50',  '#8b5cf6'], ['e100', 'EMA 100', '#334155'], ['macd', 'MACD', '#2563eb'], ['rsi', 'RSI 14', '#db2777'],
+];
+function usRenderInd() {
+  const el = document.getElementById('us-ind'); if (!el) return;
+  el.innerHTML = US_IND.map(([k, name, col]) =>
+    `<label style="cursor:pointer;color:${col};display:flex;align-items:center;gap:3px"><input type="checkbox" ${US.settings.ind[k] ? 'checked' : ''} onchange="usToggleInd('${k}',this.checked)" style="accent-color:${col}">${name}</label>`).join('');
+}
+function usToggleInd(k, on) { US.settings.ind[k] = on; usSave(); usBuildChart(); }
+
+function usSma(v, n) {
+  const out = new Array(v.length).fill(null); let sum = 0;
+  for (let i = 0; i < v.length; i++) { sum += v[i]; if (i >= n) sum -= v[i - n]; if (i >= n - 1) out[i] = sum / n; }
+  return out;
+}
+function usEma(v, n) {                       // starts from the first n-bar average, like TradingView
+  const out = new Array(v.length).fill(null); if (v.length < n) return out;
+  const k = 2 / (n + 1); let e = v.slice(0, n).reduce((a, b) => a + b, 0) / n; out[n - 1] = e;
+  for (let i = n; i < v.length; i++) { e = v[i] * k + e * (1 - k); out[i] = e; }
+  return out;
+}
+function usRsi(v, n) {                       // Wilder smoothing
+  const out = new Array(v.length).fill(null); if (v.length <= n) return out;
+  let g = 0, l = 0;
+  for (let i = 1; i <= n; i++) { const d = v[i] - v[i - 1]; if (d >= 0) g += d; else l -= d; }
+  g /= n; l /= n; out[n] = l === 0 ? 100 : 100 - 100 / (1 + g / l);
+  for (let i = n + 1; i < v.length; i++) {
+    const d = v[i] - v[i - 1];
+    g = (g * (n - 1) + Math.max(d, 0)) / n; l = (l * (n - 1) + Math.max(-d, 0)) / n;
+    out[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l);
+  }
+  return out;
+}
+function usLineData(times, vals) { const o = []; vals.forEach((x, i) => { if (x != null && isFinite(x)) o.push({ time: times[i], value: x }); }); return o; }
+
+function usAddIndicators(data) {
+  const I = US.settings.ind, times = data.map(d => d.time), closes = data.map(d => d.close);
+  const line = (vals, color, opts) => {
+    const s = usChart.addLineSeries(Object.assign({ color, lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }, opts || {}));
+    s.setData(usLineData(times, vals)); return s;
+  };
+  // Bollinger Bands (20, 2 SD), same bands the sheet uses for Sizing 1 on weekly
+  if (I.bb) {
+    const sma = usSma(closes, 20), up = [], lo = [];
+    sma.forEach((m, i) => {
+      if (m == null) { up.push(null); lo.push(null); return; }
+      let ss = 0; for (let j = i - 19; j <= i; j++) ss += (closes[j] - m) ** 2;
+      const sd = Math.sqrt(ss / 20); up.push(m + 2 * sd); lo.push(m - 2 * sd);
+    });
+    line(up, '#6b7280'); line(lo, '#6b7280'); line(sma, '#9ca3af', { lineStyle: 2 });
+  }
+  [['e10', 10, '#f59e0b'], ['e20', 20, '#0ea5e9'], ['e50', 50, '#8b5cf6'], ['e100', 100, '#334155']].forEach(([k, n, c]) => {
+    if (I[k]) line(usEma(closes, n), c, { lineWidth: k === 'e100' || k === 'e50' ? 2 : 1 });
+  });
+  // Lower panes (MACD, RSI): stacked underneath the price using price-scale margins
+  const nM = I.macd ? 1 : 0, nR = I.rsi ? 1 : 0, paneH = 0.17, gap = 0.015;
+  usSeries.priceScale().applyOptions({ scaleMargins: { top: 0.05, bottom: (nM + nR) * paneH + (nM + nR ? 0.03 : 0.08) } });
+  const rsiM = { top: 1 - paneH + gap, bottom: 0.01 };
+  const macdM = nR ? { top: 1 - 2 * paneH + gap, bottom: paneH + 0.01 } : { top: 1 - paneH + gap, bottom: 0.01 };
+  if (I.macd) {
+    const e12 = usEma(closes, 12), e26 = usEma(closes, 26);
+    const macd = closes.map((_, i) => e26[i] == null ? null : e12[i] - e26[i]);
+    const first = macd.findIndex(x => x != null);
+    const sigPart = usEma(macd.slice(first), 9), sig = new Array(first).fill(null).concat(sigPart);
+    const hist = usChart.addHistogramSeries({ priceScaleId: 'macd', priceLineVisible: false, lastValueVisible: false });
+    hist.setData(times.map((t, i) => (macd[i] != null && sig[i] != null) ? { time: t, value: macd[i] - sig[i], color: (macd[i] - sig[i]) >= 0 ? 'rgba(10,124,78,.55)' : 'rgba(200,41,58,.55)' } : null).filter(Boolean));
+    line(macd, '#2563eb', { priceScaleId: 'macd' }); line(sig, '#f97316', { priceScaleId: 'macd' });
+    usChart.priceScale('macd').applyOptions({ scaleMargins: macdM, borderVisible: false });
+  }
+  if (I.rsi) {
+    const rs = line(usRsi(closes, 14), '#db2777', { priceScaleId: 'rsi', lineWidth: 1 });
+    [70, 30].forEach(p => rs.createPriceLine({ price: p, color: '#d1d5db', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '' }));
+    usChart.priceScale('rsi').applyOptions({ scaleMargins: rsiM, borderVisible: false, autoScale: false });
+    rs.applyOptions({ autoscaleInfoProvider: () => ({ priceRange: { minValue: 0, maxValue: 100 } }) });
+  }
 }
 
 function usUpdateLines() {
@@ -18956,6 +19045,7 @@ function usInit() {
     const S = US.settings, g = id => document.getElementById(id);
     g('us-s-risk').value = S.risk; g('us-s-port').value = S.port; g('us-s-base').value = S.base; g('us-s-week').value = S.week;
     usBindDrag();
+    usRenderInd();
     document.getElementById('us-modal').addEventListener('click', e => { if (e.target.id === 'us-modal') usModalClose(); });
     if (!US.sel && US.tickers[0]) US.sel = US.tickers[0].sym;
     usRenderAll();
