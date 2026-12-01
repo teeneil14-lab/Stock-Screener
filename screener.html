@@ -18996,7 +18996,9 @@ function usPlaceLabels() {
   const fr = [0.5, 0.28, 0.72, 0.12, 0.88]; let run = 0, prevY = -99;
   vis.forEach(k => {
     const d = usLabelEls[k]; run = (d._yy - prevY < 15) ? run + 1 : 0; prevY = d._yy;
-    const lx = Math.round(plotW * fr[run % fr.length]), ly = Math.round(d._yy - 1);
+    const below = k === 'D' && (usCur() || {}).side === 'S';       // short: the Sell Limit label hangs under its line, so it reads as below the stop
+    const lx = Math.round(plotW * fr[run % fr.length]), ly = Math.round(d._yy + (below ? 1 : -1));
+    d.style.transform = below ? 'translate(-50%,0)' : 'translate(-50%,-100%)';
     if (d._x !== lx || d._y !== ly) { d.style.left = lx + 'px'; d.style.top = ly + 'px'; d._x = lx; d._y = ly; }
   });
 }
