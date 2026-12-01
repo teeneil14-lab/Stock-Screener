@@ -4553,6 +4553,11 @@
 <div id="tab-ussizing" class="tab-page" style="display:none">
   <div class="us-wrap">
     <div class="us-side">
+      <h4 style="margin-top:0">Direction (selected ticker)</h4>
+      <div style="display:flex;gap:0;margin-bottom:10px">
+        <button class="us-btn on" id="us-side-L" onclick="usSetSide('L')" style="flex:1;border-radius:4px 0 0 4px">Long</button>
+        <button class="us-btn" id="us-side-S" onclick="usSetSide('S')" style="flex:1;border-radius:0 4px 4px 0">Short</button>
+      </div>
       <div style="display:flex;gap:5px">
         <input type="text" id="us-add" placeholder="Add ticker (EVER, VIRT…)" style="flex:1;min-width:0" onkeydown="if(event.key==='Enter')usAddFromInput()">
         <button class="us-btn primary" onclick="usAddFromInput()">Add</button>
@@ -18600,7 +18605,7 @@ function usSave() {
   try {
     localStorage.setItem(US_KEY, JSON.stringify({
       sel: US.sel, tf: US.tf, settings: US.settings,
-      tickers: US.tickers.map(t => ({ sym: t.sym, setup: t.setup, ov: t.ov, ovDay: t.ovDay })),
+      tickers: US.tickers.map(t => ({ sym: t.sym, side: t.side, setup: t.setup, ov: t.ov, ovDay: t.ovDay })),
     }));
   } catch (e) {}
 }
@@ -18614,7 +18619,7 @@ function usLoad() {
     US.settings.ind = Object.assign({}, dInd, (s.settings || {}).ind || {});
     const today = usEtDate(Date.now());
     US.tickers = (s.tickers || []).map(t => ({
-      sym: t.sym, setup: t.setup || 'Pullback',
+      sym: t.sym, side: t.side === 'S' ? 'S' : 'L', setup: t.setup || 'Pullback',
       ov: t.ovDay === today ? (t.ov || {}) : {},            // adjustments only last for the day
       ovDay: t.ovDay === today ? t.ovDay : null,
       bars: null, auto: null, err: null,
@@ -18640,7 +18645,8 @@ async function usFetchBars(sym) {
 }
 
 // ── The script's levels (generateTradePlans) ─────────────────
-function usAutoLevels(bars) {
+function usAutoLevels(bars, side) {
+  const SH = side === 'S';
   const S = US.settings;
   const today = usEtDate(Date.now()), thisMon = usMonday(today);
   const dow = new Date(today + 'T00:00:00Z').getUTCDay();
@@ -18654,13 +18660,18 @@ function usAutoLevels(bars) {
     if (!wb.length) throw new Error('No bars for that week');
   }
   const weekHigh = Math.max(...wb.map(b => b.h)), weekLow = Math.min(...wb.map(b => b.l));
-  const G = Math.min(...bars.filter(b => b.d >= usAddDays(thisMon, -14)).map(b => b.l));   // this week + 2 prior weeks
+  const recent = bars.filter(b => b.d >= usAddDays(thisMon, -14));   // this week + 2 prior weeks
+  const G = SH ? Math.max(...recent.map(b => b.h)) : Math.min(...recent.map(b => b.l));
   const weeks = new Map();
   bars.forEach(b => { const w = weeks.get(b.wk); if (!w) weeks.set(b.wk, { c: b.c }); else w.c = b.c; });
   const closes = [...weeks.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1).map(e => e[1].c);
   if (closes.length < 20) throw new Error(`Only ${closes.length} weeks of data (need 20)`);
   const last = closes.slice(-20), sma = last.reduce((a, b) => a + b, 0) / 20;
   const sd = Math.sqrt(last.reduce((s, c) => s + (c - sma) ** 2, 0) / 20);
+  if (SH) {            // short = the long rules flipped upside down
+    const sellStop = weekLow - 0.01;
+    return { C: usR2(sma - 2 * sd), D: usR2(sellStop * 0.995), E: usR2(sellStop), F: usR2(weekHigh + 0.01), G: usR2(G) };
+  }
   const buyStop = weekHigh + 0.01;
   return { C: usR2(sma + 2 * sd), D: usR2(buyStop * 1.005), E: usR2(buyStop), F: usR2(weekLow - 0.01), G: usR2(G) };
 }
@@ -18671,19 +18682,21 @@ function usLv(t) {
   if (!t || !t.auto) return null;
   const a = t.auto, o = t.ov || {};
   const E = o.E != null ? o.E : a.E;
-  let D = o.D != null ? o.D : (o.E != null ? usR2(E * 1.005) : a.D);
-  if (D < E) D = E;          // Buy Limit can never sit below Buy Stop
+  const SH = t.side === 'S';
+  let D = o.D != null ? o.D : (o.E != null ? usR2(E * (SH ? 0.995 : 1.005)) : a.D);
+  if (SH ? D > E : D < E) D = E;          // long: limit never below the stop; short: limit never above the stop
   return { C: o.C != null ? o.C : a.C, D, E, F: o.F != null ? o.F : a.F, G: o.G != null ? o.G : a.G };
 }
 
 // ── The sheet's formulas (columns H, K–T) ────────────────────
-function usCalc(L, setup) {
+function usCalc(L, setup, side) {
+  const SH = side === 'S', sg = SH ? -1 : 1;
   const S = US.settings, { C, D, E, F, G } = L;
-  const H = C + (C - G);
-  let K = (C - G) > 0 ? S.risk / (C - G) : 0;
+  const H = C + (C - G);                      // short: C - (G - C), same formula
+  let K = sg * (C - G) > 0 ? S.risk / Math.abs(C - G) : 0;
   if (setup === 'Duration') K *= 2;
   const M = K * D, N = Math.abs(H * K - C * K), O = -Math.abs(F * K - D * K);
-  const Q = K > 0 ? (F - C) / C : null;
+  const Q = K > 0 ? sg * (F - C) / C : null;   // always negative = adverse move to the stop
   const R = M > 0 ? M / S.port : null;
   return {
     H, K,
@@ -18706,7 +18719,7 @@ async function usAddSyms(list, setups) {
   list.forEach((raw, i) => {
     const sym = usCleanSym(raw);
     if (!sym || US.tickers.some(t => t.sym === sym)) return;
-    US.tickers.push({ sym, setup: (setups && setups[i]) || 'Pullback', ov: {}, ovDay: null, bars: null, auto: null, err: null });
+    US.tickers.push({ sym, side: 'L', setup: (setups && setups[i]) || 'Pullback', ov: {}, ovDay: null, bars: null, auto: null, err: null });
     first = first || sym;
   });
   if (first && !US.sel) US.sel = first;
@@ -18728,7 +18741,7 @@ function usSelect(sym) { US.sel = sym; usSave(); usRenderAll(); }
 function usSetSetup(sym, v) { const t = US.tickers.find(x => x.sym === sym); if (t) { t.setup = v; usSave(); usRenderTable(); usUpdateLines(); } }
 
 async function usLoadOne(t) {
-  try { t.bars = await usFetchBars(t.sym); t.auto = usAutoLevels(t.bars); t.err = null; }
+  try { t.bars = await usFetchBars(t.sym); t.auto = usAutoLevels(t.bars, t.side); t.err = null; }
   catch (e) { t.err = e.message; t.auto = null; }
 }
 async function usLoadAll() {
@@ -18745,8 +18758,19 @@ function usSettingChanged(recalc) {
   const S = US.settings;
   S.risk = Number(g('us-s-risk').value) || S.risk; S.port = Number(g('us-s-port').value) || S.port;
   S.base = Number(g('us-s-base').value) || S.base; S.week = g('us-s-week').value;
-  if (recalc) US.tickers.forEach(t => { if (t.bars) { try { t.auto = usAutoLevels(t.bars); t.err = null; } catch (e) { t.err = e.message; } } });
+  if (recalc) US.tickers.forEach(t => { if (t.bars) { try { t.auto = usAutoLevels(t.bars, t.side); t.err = null; } catch (e) { t.err = e.message; } } });
   usSave(); usRenderAll();
+}
+function usSetSide(side) {
+  const t = usCur(); if (!t || t.side === side) { usSyncSide(); return; }
+  t.side = side; t.ov = {}; t.ovDay = null;          // the levels are different, so any hand-adjustments are dropped
+  if (t.bars) { try { t.auto = usAutoLevels(t.bars, side); t.err = null; } catch (e) { t.err = e.message; } }
+  usSave(); usRenderAll();
+}
+function usSyncSide() {
+  const t = usCur(), S = t && t.side === 'S';
+  const L = document.getElementById('us-side-L'), B = document.getElementById('us-side-S');
+  if (L) { L.classList.toggle('on', !S); B.classList.toggle('on', !!S); B.style.background = S ? 'var(--red)' : ''; B.style.borderColor = S ? 'var(--red)' : ''; }
 }
 function usResetAuto() { const t = usCur(); if (!t) return; t.ov = {}; t.ovDay = null; usSave(); usRenderAll(); }
 function usSetTf(tf) { US.tf = tf; usSave(); usRenderAll(); }
@@ -18756,7 +18780,7 @@ function usRenderList() {
   document.getElementById('us-list').innerHTML = US.tickers.length ? US.tickers.map(t => {
     const adj = Object.keys(t.ov || {}).length;
     return `<div class="us-tk ${t.sym === US.sel ? 'sel' : ''}" onclick="usSelect('${usEsc(t.sym)}')">
-      <b>${usEsc(t.sym)}</b>${t.err ? `<span class="bad" title="${usEsc(t.err)}">error</span>` : (adj ? '<span class="adj">adjusted</span>' : '')}
+      <b>${usEsc(t.sym)}</b>${t.side === 'S' ? '<span class="bad" style="font-weight:700">SHORT</span>' : ''}${t.err ? `<span class="bad" title="${usEsc(t.err)}">error</span>` : (adj ? '<span class="adj">adjusted</span>' : '')}
       <span class="x" title="Remove" onclick="usRemove('${usEsc(t.sym)}',event)">✕</span></div>`;
   }).join('') : '<div style="color:var(--text3);font-size:12px">No tickers yet.</div>';
 }
@@ -18764,12 +18788,12 @@ const usF = (v, d = 2) => v == null || !isFinite(v) ? '—' : Number(v).toLocale
 const usPct = (v, d = 2) => v == null || !isFinite(v) ? '—' : (v * 100).toFixed(d) + '%';
 
 function usRenderTable() {
-  document.getElementById('us-thead').innerHTML = ['Ticker', 'Setup', 'Sizing 1', 'Buy Limit', 'Buy Stop', 'Cut', 'Sizing 2', 'Target', 'Shares', 'Personal', 'Capital', 'Profit', 'Risk', 'RRR', 'Stop %', 'Portfolio %', 'Cut risk %', 'Size risk %'].map(h => `<th>${h}</th>`).join('');
+  document.getElementById('us-thead').innerHTML = ['Ticker', 'Setup', 'Sizing 1', 'Limit', 'Stop (entry)', 'Cut / cover', 'Sizing 2', 'Target', 'Shares', 'Personal', 'Capital', 'Profit', 'Risk', 'RRR', 'Stop %', 'Portfolio %', 'Cut risk %', 'Size risk %'].map(h => `<th>${h}</th>`).join('');
   document.getElementById('us-tbody').innerHTML = US.tickers.map(t => {
     const L = usLv(t);
     const sel = t.sym === US.sel ? 'sel' : '';
     if (!L) return `<tr class="${sel}" onclick="usSelect('${usEsc(t.sym)}')"><td>${usEsc(t.sym)}</td><td colspan="17" style="text-align:left;color:var(--text3)">${t.err ? usEsc(t.err) : 'loading…'}</td></tr>`;
-    const c = usCalc(L, t.setup), ov = t.ov || {};
+    const c = usCalc(L, t.setup, t.side), ov = t.ov || {};
     const inp = k => `<td><input type="number" step="0.01" class="${ov[k] != null || (k === 'D' && ov.E != null) ? 'ov' : ''}" value="${L[k]}" onclick="event.stopPropagation()" onchange="usTypeLevel('${usEsc(t.sym)}','${k}',this.value)"></td>`;
     const neg = v => v != null && v < 0 ? ' class="neg"' : '';
     return `<tr class="${sel}" onclick="usSelect('${usEsc(t.sym)}')">
@@ -18785,7 +18809,7 @@ function usTypeLevel(sym, k, val) {
   const t = US.tickers.find(x => x.sym === sym), v = usR2(parseFloat(val));
   if (!t || !(v > 0)) { usRenderTable(); return; }
   t.ov[k] = v; t.ovDay = usEtDate(Date.now());
-  { const L0 = usLv(t); if (L0 && t.ov.D != null && t.ov.D < L0.E) t.ov.D = L0.E; if (k === 'D' && L0 && v < L0.E) t.ov.D = L0.E; }
+  { const L0 = usLv(t), sh = t.side === 'S'; if (L0 && t.ov.D != null && (sh ? t.ov.D > L0.E : t.ov.D < L0.E)) t.ov.D = L0.E; if (k === 'D' && L0 && (sh ? v > L0.E : v < L0.E)) t.ov.D = L0.E; }
   usSave(); usRenderList(); usRenderTable(); usUpdateLines();
 }
 
@@ -18828,7 +18852,7 @@ function usBuildChart() {
     autoscaleInfoProvider: orig => {
       const r = orig(); const L = usSnap || usLv();
       if (!r || !L) return r;
-      const c = usCalc(L, (usCur() || {}).setup);
+      const c = usCalc(L, (usCur() || {}).setup, (usCur() || {}).side);
       const vals = [L.C, L.D, L.E, L.F, L.G, c.H].filter(v => isFinite(v));
       r.priceRange.minValue = Math.min(r.priceRange.minValue, ...vals);
       r.priceRange.maxValue = Math.max(r.priceRange.maxValue, ...vals);
@@ -18928,13 +18952,14 @@ function usUpdateLines() {
   const t = usCur();
   if (!usSeries || !t) return;
   const L = usLv(t); if (!L) return;
-  const c = usCalc(L, t.setup);
+  const c = usCalc(L, t.setup, t.side);
+  const SH = t.side === 'S';
   const vals = { ...L, H: c.H };
   const titles = {
-    E: `Buy Stop · ${c.K > 0 ? Math.round(c.K) + ' sh' : '—'}`,
-    D: 'Buy Limit',
-    F: `Stop Loss · risk ${usF(Math.abs(c.O), 0)}`,
-    C: 'Sizing 1 (BB)', G: 'Sizing 2 (3W low)', H: `Target · RRR ${usF(c.P, 2)}`,
+    E: `${SH ? 'Sell Stop' : 'Buy Stop'} · ${c.K > 0 ? Math.round(c.K) + ' sh' : '—'}`,
+    D: SH ? 'Sell Limit' : 'Buy Limit',
+    F: `${SH ? 'Buy Stop (cover)' : 'Stop Loss'} · risk ${usF(Math.abs(c.O), 0)}`,
+    C: SH ? 'Sizing 1 (BB low)' : 'Sizing 1 (BB)', G: SH ? 'Sizing 2 (3W high)' : 'Sizing 2 (3W low)', H: `Target · RRR ${usF(c.P, 2)}`,
   };
   US_LINES.forEach(ln => {
     const opts = { price: vals[ln.k], title: '', color: ln.color, lineWidth: ln.drag ? 1.5 : 0.75, lineStyle: ln.style, axisLabelVisible: true };
@@ -18991,7 +19016,7 @@ function usMagnet(e, rawPrice, y, x) {
   return best == null ? rawPrice : best;
 }
 
-function usRenderAll() { usRenderList(); usRenderTable(); usBuildChart(); }
+function usRenderAll() { usRenderList(); usRenderTable(); usBuildChart(); usSyncSide(); }
 
 // ── Dragging the lines ───────────────────────────────────────
 function usBindDrag() {
@@ -19022,7 +19047,7 @@ function usBindDrag() {
     if (p != null) p = usMagnet(e, p, yOf(e), pt(e).clientX - el.getBoundingClientRect().left);
     if (p == null || !(p > 0)) return;
     const t = usCur(); t.ov[usDrag] = usR2(p); t.ovDay = usEtDate(Date.now());
-    { const L0 = usLv(t); if (usDrag === 'D' && p < L0.E) t.ov.D = L0.E; else if (usDrag === 'E' && t.ov.D != null && t.ov.D < p) t.ov.D = usR2(p); }
+    { const L0 = usLv(t), sh = t.side === 'S'; if (usDrag === 'D' && (sh ? p > L0.E : p < L0.E)) t.ov.D = L0.E; else if (usDrag === 'E' && t.ov.D != null && (sh ? t.ov.D > p : t.ov.D < p)) t.ov.D = usR2(p); }
     usUpdateLines(); usRenderTable();
   };
   const end = () => {
@@ -19064,11 +19089,11 @@ async function usImportSheet() {
 function usModal(html) { const m = document.getElementById('us-modal'); document.getElementById('us-modal-box').innerHTML = html; m.style.display = 'flex'; }
 function usModalClose() { document.getElementById('us-modal').style.display = 'none'; }
 function usPushRows() {
-  return US.tickers.map(t => { const L = usLv(t); return L && { ticker: t.sym, setup: t.setup, ...L }; }).filter(Boolean);
+  return US.tickers.filter(t => t.side !== 'S').map(t => { const L = usLv(t); return L && { ticker: t.sym, setup: t.setup, ...L }; }).filter(Boolean);
 }
 async function usPushToSheet() {
   const rows = usPushRows();
-  if (!rows.length) return usToast('Nothing to push yet', 'error');
+  if (!rows.length) return usToast(US.tickers.some(t => t.side === 'S') ? 'Short tickers are not pushed to the sheet (it only sizes longs)' : 'Nothing to push yet', 'error');
   try {
     const j = await usSheetCall('/api/us-sizing/push', { rows, dryRun: true });
     const ch = j.changes || [];
