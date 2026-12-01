@@ -4581,10 +4581,11 @@
         <span style="flex:1"></span>
         <button class="us-btn on" id="us-tf-d" onclick="usSetTf('D')">Daily</button>
         <button class="us-btn" id="us-tf-w" onclick="usSetTf('W')">Weekly</button>
+        <button class="us-btn on" id="us-mag-btn" onclick="usToggleMag()" title="Magnet: while dragging, a line snaps to the nearest candle high/low/open/close or EMA/Bollinger value under your cursor">🧲 Magnet</button>
         <button class="us-btn" onclick="usResetAuto()" title="Throw away your changes for this ticker and go back to the script's levels">Reset to auto</button>
         <button class="us-btn primary" onclick="usPushToSheet()" title="Write these levels into the US Calc sheet (columns C–G)">Push to sheet</button>
       </div>
-      <div class="us-chart-box"><div id="us-chart"></div><div class="us-msg" id="us-chart-msg">Add a ticker on the left to see its levels.</div></div>
+      <div class="us-chart-box"><div id="us-chart"></div><div id="us-labels" style="position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:5"></div><div class="us-msg" id="us-chart-msg">Add a ticker on the left to see its levels.</div></div>
     </div>
     <div class="us-tablebox" style="grid-column:2">
       <table class="us-t"><thead><tr id="us-thead"></tr></thead><tbody id="us-tbody"></tbody></table>
@@ -18583,8 +18584,9 @@ const US_LINES = [
   { k:'G', name:'Sizing 2 (3W low)', color:'#7c3aed', style:0, drag:true  },
   { k:'H', name:'Target',            color:'#a05c00', style:2, drag:false },
 ];
-const US = { tickers: [], sel: null, tf: 'D', settings: { risk: 650, port: 150000, base: 350000, week: 'auto', ind: { bb: true, e10: true, e20: true, e50: true, e100: true, macd: true, rsi: true } } };
+const US = { tickers: [], sel: null, tf: 'D', settings: { mag: true, risk: 650, port: 150000, base: 350000, week: 'auto', ind: { bb: true, e10: true, e20: true, e50: true, e100: true, macd: true, rsi: true } } };
 let usFloor = -Infinity;   // price axis labels below the visible price range are hidden (that space belongs to MACD / RSI)
+let usMag = null, usLabelEls = {}, usLabelText = {};
 let usChart = null, usSeries = null, usLineObjs = {}, usDrag = null, usSnap = null, usInited = false;
 
 const usR2 = v => Math.round(v * 100) / 100;
@@ -18669,7 +18671,8 @@ function usLv(t) {
   if (!t || !t.auto) return null;
   const a = t.auto, o = t.ov || {};
   const E = o.E != null ? o.E : a.E;
-  const D = o.D != null ? o.D : (o.E != null ? usR2(E * 1.005) : a.D);
+  let D = o.D != null ? o.D : (o.E != null ? usR2(E * 1.005) : a.D);
+  if (D < E) D = E;          // Buy Limit can never sit below Buy Stop
   return { C: o.C != null ? o.C : a.C, D, E, F: o.F != null ? o.F : a.F, G: o.G != null ? o.G : a.G };
 }
 
@@ -18782,6 +18785,7 @@ function usTypeLevel(sym, k, val) {
   const t = US.tickers.find(x => x.sym === sym), v = usR2(parseFloat(val));
   if (!t || !(v > 0)) { usRenderTable(); return; }
   t.ov[k] = v; t.ovDay = usEtDate(Date.now());
+  { const L0 = usLv(t); if (L0 && t.ov.D != null && t.ov.D < L0.E) t.ov.D = L0.E; if (k === 'D' && L0 && v < L0.E) t.ov.D = L0.E; }
   usSave(); usRenderList(); usRenderTable(); usUpdateLines();
 }
 
@@ -18879,9 +18883,10 @@ function usLineData(times, vals) { const o = []; vals.forEach((x, i) => { if (x 
 
 function usAddIndicators(data) {
   const I = US.settings.ind, times = data.map(d => d.time), closes = data.map(d => d.close);
+  usMag = { data, lines: [] };
   const line = (vals, color, opts) => {
     const s = usChart.addLineSeries(Object.assign({ color, lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false }, opts || {}));
-    s.setData(usLineData(times, vals)); return s;
+    s.setData(usLineData(times, vals)); if (!opts || !opts.priceScaleId) usMag.lines.push(vals); return s;
   };
   // Bollinger Bands (20, 2 SD), same bands the sheet uses for Sizing 1 on weekly
   if (I.bb) {
@@ -18932,11 +18937,58 @@ function usUpdateLines() {
     C: 'Sizing 1 (BB)', G: 'Sizing 2 (3W low)', H: `Target · RRR ${usF(c.P, 2)}`,
   };
   US_LINES.forEach(ln => {
-    const opts = { price: vals[ln.k], title: titles[ln.k], color: ln.color, lineWidth: ln.drag ? 2 : 1, lineStyle: ln.style, axisLabelVisible: true };
+    const opts = { price: vals[ln.k], title: '', color: ln.color, lineWidth: ln.drag ? 1.5 : 0.75, lineStyle: ln.style, axisLabelVisible: true };
     if (usLineObjs[ln.k]) usLineObjs[ln.k].applyOptions(opts);
     else usLineObjs[ln.k] = usSeries.createPriceLine(opts);
   });
+  usLabelText = titles; usPlaceLabels();
   document.getElementById('us-sub').textContent = `${t.setup} · ${c.K > 0 ? Math.round(c.K) + ' shares' : 'sizing 1 must be above sizing 2'} · risk ${usF(Math.abs(c.O), 0)} · RRR ${usF(c.P, 2)}`;
+}
+
+// Line labels sit in the middle of the chart (not at the right edge where the newest candles are)
+function usPlaceLabels() {
+  const box = document.getElementById('us-labels'); if (!box) return;
+  const el = document.getElementById('us-chart'), L = usLv();
+  const plotW = el.clientWidth - (usChart ? usChart.priceScale('right').width() : 0);
+  const vis = [];
+  US_LINES.forEach(ln => {
+    let d = usLabelEls[ln.k];
+    if (!d) {
+      d = usLabelEls[ln.k] = document.createElement('div');
+      d.style.cssText = `position:absolute;transform:translate(-50%,-100%);font:600 10px 'IBM Plex Mono',monospace;padding:0 4px;border-radius:2px;white-space:nowrap;background:rgba(255,255,255,.8);color:${ln.color};line-height:13px`;
+      box.appendChild(d);
+    }
+    const y = (usSeries && L && usSeries.priceToCoordinate(L[ln.k]));
+    const ok = y != null && y > 8 && L[ln.k] >= usFloor && usCur();
+    d.style.display = ok ? '' : 'none';
+    if (!ok) return;
+    const txt = usLabelText[ln.k] || ln.name;
+    if (d.textContent !== txt) d.textContent = txt;
+    d._yy = y; vis.push(ln.k);
+  });
+  // labels whose lines are close together get spread sideways so they don't print over each other
+  vis.sort((a, b) => usLabelEls[a]._yy - usLabelEls[b]._yy);
+  const fr = [0.5, 0.28, 0.72, 0.12, 0.88]; let run = 0, prevY = -99;
+  vis.forEach(k => {
+    const d = usLabelEls[k]; run = (d._yy - prevY < 15) ? run + 1 : 0; prevY = d._yy;
+    const lx = Math.round(plotW * fr[run % fr.length]), ly = Math.round(d._yy - 1);
+    if (d._x !== lx || d._y !== ly) { d.style.left = lx + 'px'; d.style.top = ly + 'px'; d._x = lx; d._y = ly; }
+  });
+}
+(function usLabelLoop() { try { if (usChart && document.getElementById('tab-ussizing').style.display !== 'none') usPlaceLabels(); } catch (e) {} requestAnimationFrame(usLabelLoop); })();
+
+function usToggleMag() { US.settings.mag = !US.settings.mag; usSave(); document.getElementById('us-mag-btn').classList.toggle('on', US.settings.mag); }
+
+// Magnet: candidate prices at the candle under the cursor; snap to the closest one if within 14px
+function usMagnet(e, rawPrice, y, x) {
+  if (!US.settings.mag || !usMag) return rawPrice;
+  const idx = Math.round(usChart.timeScale().coordinateToLogical(x));
+  if (idx == null || idx < 0 || idx >= usMag.data.length) return rawPrice;
+  const b = usMag.data[idx], c = [b.high, b.low, b.open, b.close];
+  usMag.lines.forEach(v => { if (v[idx] != null) c.push(v[idx]); });
+  let best = null, bd = 14;
+  c.forEach(pr => { const py = usSeries.priceToCoordinate(pr); if (py != null && Math.abs(py - y) < bd) { bd = Math.abs(py - y); best = pr; } });
+  return best == null ? rawPrice : best;
 }
 
 function usRenderAll() { usRenderList(); usRenderTable(); usBuildChart(); }
@@ -18966,9 +19018,11 @@ function usBindDrag() {
   const move = e => {
     if (!usDrag) return;
     e.preventDefault();
-    const p = usSeries.coordinateToPrice(yOf(e));
+    let p = usSeries.coordinateToPrice(yOf(e));
+    if (p != null) p = usMagnet(e, p, yOf(e), pt(e).clientX - el.getBoundingClientRect().left);
     if (p == null || !(p > 0)) return;
     const t = usCur(); t.ov[usDrag] = usR2(p); t.ovDay = usEtDate(Date.now());
+    { const L0 = usLv(t); if (usDrag === 'D' && p < L0.E) t.ov.D = L0.E; else if (usDrag === 'E' && t.ov.D != null && t.ov.D < p) t.ov.D = usR2(p); }
     usUpdateLines(); usRenderTable();
   };
   const end = () => {
@@ -19046,6 +19100,7 @@ function usInit() {
     g('us-s-risk').value = S.risk; g('us-s-port').value = S.port; g('us-s-base').value = S.base; g('us-s-week').value = S.week;
     usBindDrag();
     usRenderInd();
+    document.getElementById('us-mag-btn').classList.toggle('on', !!US.settings.mag);
     document.getElementById('us-modal').addEventListener('click', e => { if (e.target.id === 'us-modal') usModalClose(); });
     if (!US.sel && US.tickers[0]) US.sel = US.tickers[0].sym;
     usRenderAll();
