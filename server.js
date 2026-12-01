@@ -705,6 +705,76 @@ function readJsonBody(req, limitBytes = 50 * 1024 * 1024) {
   });
 }
 
+// POST JSON to the Apps Script web app. Apps Script answers a POST with a 302 to a
+// googleusercontent URL that must be fetched with GET, so follow that redirect by hand.
+function postToWebApp(urlStr, payload, hops = 0) {
+  return new Promise((resolve, reject) => {
+    const u = new URL(urlStr);
+    const data = JSON.stringify(payload);
+    const r = https.request({
+      hostname: u.hostname, path: u.pathname + u.search, method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(data) },
+    }, (resp) => {
+      const chunks = [];
+      resp.on('data', c => chunks.push(c));
+      resp.on('end', () => {
+        const loc = resp.headers.location;
+        if (resp.statusCode >= 300 && resp.statusCode < 400 && loc) {
+          if (hops > 4) return reject(new Error('Too many redirects'));
+          const nu = new URL(loc, urlStr);
+          const g = https.get({ hostname: nu.hostname, path: nu.pathname + nu.search }, (r2) => {
+            const c2 = [];
+            r2.on('data', c => c2.push(c));
+            r2.on('end', () => resolve(Buffer.concat(c2).toString('utf8')));
+          });
+          g.on('error', reject);
+          g.setTimeout(30000, () => g.destroy(new Error('Sheet timeout')));
+          return;
+        }
+        resolve(Buffer.concat(chunks).toString('utf8'));
+      });
+    });
+    r.on('error', reject);
+    r.setTimeout(30000, () => r.destroy(new Error('Sheet timeout')));
+    r.write(data);
+    r.end();
+  });
+}
+
+async function handleUsSizingApi(req, res, reqUrl) {
+  const send = (code, obj) => {
+    res.writeHead(code, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(obj));
+  };
+  const url = process.env.SHEET_WEBAPP_URL, token = process.env.SHEET_WEBAPP_TOKEN, key = process.env.US_SIZING_PUSH_KEY;
+  if (!url || !token || !key) return send(503, { error: 'Sheet link not configured on the server (SHEET_WEBAPP_URL / SHEET_WEBAPP_TOKEN / US_SIZING_PUSH_KEY)' });
+  if (req.method !== 'POST') return send(405, { error: 'POST only' });
+  if (req.headers['x-us-sizing-key'] !== key) return send(401, { error: 'Wrong push key' });
+  try {
+    const body = await readJsonBody(req, 200 * 1024);
+    let payload;
+    if (reqUrl.pathname === '/api/us-sizing/sheet') {
+      payload = { action: 'usSizingGet', token };
+    } else {
+      // Whitelist + validate: only these fields, only sane numbers, max 8 rows.
+      const rows = (Array.isArray(body.rows) ? body.rows : []).slice(0, 8).map(r => ({
+        ticker: String(r.ticker || '').toUpperCase().replace(/[^A-Z0-9.\-]/g, '').slice(0, 12),
+        setup: String(r.setup || '').slice(0, 20),
+        C: Number(r.C), D: Number(r.D), E: Number(r.E), F: Number(r.F), G: Number(r.G),
+      })).filter(r => r.ticker && [r.C, r.D, r.E, r.F, r.G].every(v => Number.isFinite(v) && v > 0));
+      if (!rows.length) return send(400, { error: 'No valid rows' });
+      payload = { action: 'usSizingPush', token, dryRun: body.dryRun !== false, rows };
+    }
+    const text = await postToWebApp(url, payload);
+    let json;
+    try { json = JSON.parse(text); } catch { return send(502, { error: 'Sheet returned a non-JSON reply (is the Apps Script redeployed?)' }); }
+    return send(json.ok === false ? 502 : 200, json);
+  } catch (e) {
+    console.error('[us-sizing]', e.message);
+    return send(502, { error: e.message });
+  }
+}
+
 async function handlePicksApi(req, res, reqUrl) {
   const send = (code, obj) => {
     res.writeHead(code, { 'Content-Type': 'application/json' });
@@ -1740,6 +1810,12 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(502, { 'Content-Type': 'application/json' });
       return res.end(JSON.stringify({ error: e.message }));
     }
+  }
+
+  // ── US sizing ⇄ "US Calc" gsheet (Apps Script web app). The web-app token stays on the server.
+  // Needs env: SHEET_WEBAPP_URL, SHEET_WEBAPP_TOKEN, US_SIZING_PUSH_KEY (shared secret the page sends).
+  if (reqUrl.pathname === '/api/us-sizing/sheet' || reqUrl.pathname === '/api/us-sizing/push') {
+    return handleUsSizingApi(req, res, reqUrl);
   }
 
   // ── My Picks cloud backup (Supabase). The browser talks only to these routes;

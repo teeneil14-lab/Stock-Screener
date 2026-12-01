@@ -138,3 +138,12 @@ Key endpoints needed:
 - **Single HTML file** — keep everything in one file for simplicity until the backend is needed
 - **Font:** IBM Plex Mono (for data/numbers) + IBM Plex Sans (for labels/text)
 - **Accent color:** Dark green `#0a7c4e`
+---
+
+## US Sizing Tab
+
+A tab ("US sizing") that copies what the US Calc gsheet does: you add tickers, it draws Buy Stop, Buy Limit, Stop Loss, Sizing 1 and Sizing 2 as lines on a chart, and you can drag the lines (or type in the table) to adjust. Shares, risk, RRR and the other sheet columns recalculate instantly. The code is in `screener.html` (search "US SIZING TAB").
+
+- The level rules and sheet formulas are copied from the "Trading plan" Apps Script (`generateTradePlans`) and the US Calc formulas.
+- "Push to sheet" writes columns C–G of US Calc through the Apps Script web app (`apps-script/us_sizing.gs`). The server routes are `/api/us-sizing/sheet` and `/api/us-sizing/push` in `server.js`. They need three Railway variables: `SHEET_WEBAPP_URL`, `SHEET_WEBAPP_TOKEN`, `US_SIZING_PUSH_KEY`.
+- Your drags are saved in the browser for the current day only.

@@ -4041,6 +4041,7 @@
     </div>
   </div>
   <button class="tab-btn" id="tab-btn-tweekly" onclick="switchTab('tweekly')">Tweekly</button>
+  <button class="tab-btn" id="tab-btn-ussizing" onclick="switchTab('ussizing')">US sizing</button>
   <button class="tab-btn" id="tab-btn-timeline" onclick="switchTab('timeline')">Market Timeline</button>
   <div class="listqa-tab-wrap" id="listqa-tab-wrap">
     <button class="tab-btn" id="tab-btn-listqa" onclick="handleListqaTabClick()" ondblclick="handleListqaTabDblClick()" title="Click: choose a view · Double-click: open Watchlist Check">Watchlist Check</button>
@@ -4506,6 +4507,90 @@
     </div>
   </div>
 </div><!-- /tab-picks -->
+
+<!-- US SIZING TAB -->
+<style>
+  #tab-ussizing .us-wrap { display:grid; grid-template-columns:230px 1fr; grid-template-rows:1fr auto; height:100%; gap:0; }
+  #tab-ussizing .us-side { grid-row:1 / span 2; border-right:1px solid var(--border); background:var(--bg2); padding:12px; overflow:auto; }
+  #tab-ussizing .us-main { display:flex; flex-direction:column; min-width:0; min-height:0; }
+  #tab-ussizing .us-bar { display:flex; align-items:center; gap:8px; padding:8px 12px; border-bottom:1px solid var(--border); background:var(--bg2); flex-wrap:wrap; }
+  #tab-ussizing .us-title { font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:15px; }
+  #tab-ussizing .us-chart-box { position:relative; flex:1; min-height:200px; background:#fff; }
+  #tab-ussizing #us-chart { position:absolute; inset:0; }
+  #tab-ussizing #us-chart.us-hover, #tab-ussizing #us-chart.us-hover * { cursor:ns-resize !important; }
+  #tab-ussizing .us-msg { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:var(--text3); pointer-events:none; text-align:center; padding:20px; }
+  #tab-ussizing .us-btn { font:inherit; font-size:12px; padding:5px 10px; border:1px solid var(--border2); background:var(--bg2); border-radius:4px; cursor:pointer; color:var(--text2); }
+  #tab-ussizing .us-btn:hover { border-color:var(--accent); color:var(--accent); }
+  #tab-ussizing .us-btn.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  #tab-ussizing .us-btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  #tab-ussizing input[type=text], #tab-ussizing input[type=number], #tab-ussizing select { font:inherit; font-family:'IBM Plex Mono',monospace; font-size:12px; padding:4px 6px; border:1px solid var(--border2); border-radius:4px; background:#fff; color:var(--text); }
+  #tab-ussizing .us-tk { display:flex; align-items:center; gap:6px; padding:6px 8px; border:1px solid var(--border); border-radius:4px; margin-bottom:5px; cursor:pointer; background:#fff; }
+  #tab-ussizing .us-tk.sel { border-color:var(--accent); background:var(--green-dim); }
+  #tab-ussizing .us-tk b { font-family:'IBM Plex Mono',monospace; flex:1; }
+  #tab-ussizing .us-tk .x { color:var(--text3); cursor:pointer; padding:0 4px; }
+  #tab-ussizing .us-tk .x:hover { color:var(--red); }
+  #tab-ussizing .us-tk .adj { font-size:10px; color:var(--amber); }
+  #tab-ussizing .us-tk .bad { font-size:10px; color:var(--red); }
+  #tab-ussizing .us-side h4 { font-size:11px; letter-spacing:.06em; color:var(--text3); margin:14px 0 6px; text-transform:uppercase; }
+  #tab-ussizing .us-set { display:grid; grid-template-columns:1fr 78px; gap:4px 6px; align-items:center; font-size:12px; color:var(--text2); }
+  #tab-ussizing .us-set input { width:78px; }
+  #tab-ussizing .us-tablebox { overflow:auto; max-height:34vh; border-top:1px solid var(--border); background:var(--bg2); }
+  #tab-ussizing table.us-t { border-collapse:collapse; width:100%; font-family:'IBM Plex Mono',monospace; font-size:12px; }
+  #tab-ussizing .us-t th { position:sticky; top:0; background:var(--bg3); font-weight:600; padding:5px 7px; text-align:right; white-space:nowrap; border-bottom:1px solid var(--border2); font-size:11px; }
+  #tab-ussizing .us-t td { padding:3px 7px; text-align:right; border-bottom:1px solid var(--border); white-space:nowrap; }
+  #tab-ussizing .us-t th:first-child, #tab-ussizing .us-t td:first-child { text-align:left; }
+  #tab-ussizing .us-t tr.sel td { background:var(--green-dim); }
+  #tab-ussizing .us-t td input { width:72px; text-align:right; padding:2px 4px; }
+  #tab-ussizing .us-t td input.ov { border-color:var(--amber); background:var(--amber-dim); }
+  #tab-ussizing .neg { color:var(--red); } #tab-ussizing .pos { color:var(--green); }
+  #us-modal { position:fixed; inset:0; background:rgba(0,0,0,.35); display:none; align-items:center; justify-content:center; z-index:9999; }
+  #us-modal .box { background:#fff; border-radius:8px; padding:18px; max-width:760px; width:92%; max-height:80vh; overflow:auto; font-size:13px; }
+  #us-modal table { border-collapse:collapse; width:100%; font-family:'IBM Plex Mono',monospace; font-size:12px; margin:10px 0; }
+  #us-modal th, #us-modal td { padding:4px 8px; border-bottom:1px solid var(--border); text-align:right; }
+  #us-modal th:first-child, #us-modal td:first-child { text-align:left; }
+  @media (max-width:800px){ #tab-ussizing .us-wrap{ grid-template-columns:1fr; grid-template-rows:auto 1fr auto; } #tab-ussizing .us-side{ grid-row:auto; max-height:30vh; border-right:0; border-bottom:1px solid var(--border);} }
+</style>
+<div id="tab-ussizing" class="tab-page" style="display:none">
+  <div class="us-wrap">
+    <div class="us-side">
+      <div style="display:flex;gap:5px">
+        <input type="text" id="us-add" placeholder="Add ticker (EVER, VIRT…)" style="flex:1;min-width:0" onkeydown="if(event.key==='Enter')usAddFromInput()">
+        <button class="us-btn primary" onclick="usAddFromInput()">Add</button>
+      </div>
+      <div style="margin-top:8px;display:flex;gap:5px;flex-wrap:wrap">
+        <button class="us-btn" onclick="usImportSheet()" title="Load the tickers currently in the US Calc sheet">Import from sheet</button>
+        <button class="us-btn" onclick="usRefreshAll()" title="Re-download prices">Refresh prices</button>
+      </div>
+      <h4>Tickers</h4>
+      <div id="us-list"></div>
+      <h4>Settings</h4>
+      <div class="us-set">
+        <span title="Dollars you risk per trade (cell W1)">Risk $</span><input type="number" id="us-s-risk" onchange="usSettingChanged()">
+        <span title="Portfolio size used for Portfolio %">Portfolio $</span><input type="number" id="us-s-port" onchange="usSettingChanged()">
+        <span title="Account size used for Cut risk % and Size risk %">Risk base $</span><input type="number" id="us-s-base" onchange="usSettingChanged()">
+        <span title="Which week the Buy Stop and Stop Loss come from. Auto = this week, but last week on Mondays (same as your script)">Week used</span>
+        <select id="us-s-week" onchange="usSettingChanged(true)"><option value="auto">Auto</option><option value="this">This week</option><option value="prior">Last week</option></select>
+      </div>
+      <p style="margin-top:14px;font-size:11px;color:var(--text3);line-height:1.5">Drag any coloured line on the chart up or down, or type in the table. Orange boxes = you changed it from the script's value. Adjustments are kept for today only.</p>
+    </div>
+    <div class="us-main">
+      <div class="us-bar">
+        <span class="us-title" id="us-head">US sizing</span>
+        <span id="us-sub" style="font-size:12px;color:var(--text3)"></span>
+        <span style="flex:1"></span>
+        <button class="us-btn on" id="us-tf-d" onclick="usSetTf('D')">Daily</button>
+        <button class="us-btn" id="us-tf-w" onclick="usSetTf('W')">Weekly</button>
+        <button class="us-btn" onclick="usResetAuto()" title="Throw away your changes for this ticker and go back to the script's levels">Reset to auto</button>
+        <button class="us-btn primary" onclick="usPushToSheet()" title="Write these levels into the US Calc sheet (columns C–G)">Push to sheet</button>
+      </div>
+      <div class="us-chart-box"><div id="us-chart"></div><div class="us-msg" id="us-chart-msg">Add a ticker on the left to see its levels.</div></div>
+    </div>
+    <div class="us-tablebox" style="grid-column:2">
+      <table class="us-t"><thead><tr id="us-thead"></tr></thead><tbody id="us-tbody"></tbody></table>
+    </div>
+  </div>
+</div>
+<div id="us-modal"><div class="box" id="us-modal-box"></div></div>
 
 <!-- TWEEKLY TAB -->
 <div id="tab-tweekly" class="tab-page" style="display:none">
@@ -10365,12 +10450,13 @@ let _tweeklyMOChart    = null;
 let _tweeklyMOChartRO  = null;
 
 function switchTab(tab) {
-  ['screener','sectors','imap','picks','tweekly','timeline','listqa','psedaily','marketperf','prioritylist','fundamentals'].forEach(t => {
+  ['screener','sectors','imap','picks','tweekly','ussizing','timeline','listqa','psedaily','marketperf','prioritylist','fundamentals'].forEach(t => {
     const page = document.getElementById(`tab-${t}`);
     const btn  = document.getElementById(`tab-btn-${t}`);
     if (page) page.style.display = tab === t ? '' : 'none';
     if (btn)  btn.classList.toggle('active', tab === t);
   });
+  if (tab === 'ussizing') usInit();
   if (tab === 'sectors'   && !sectorsLoaded   && marketMode !== 'PH') loadSectors();
   if (tab === 'imap'      && !imapLoaded      && marketMode !== 'PH') loadIndustryMap(false);
   if (tab === 'tweekly'   && !tweeklyLoaded   && marketMode !== 'PH') loadTweekly(false);
@@ -18475,6 +18561,407 @@ function mTap(i) {
   } catch (e) {
     console.error('[mobile star]', e);
     showToast(`Could not save ${r.ticker}: ${e.message}`, 'error');
+  }
+}
+</script>
+
+<script>
+// ============================================================
+//  US SIZING TAB
+//  Mirrors the "US Calc" sheet: the same levels the Apps Script makes (Buy Stop,
+//  Buy Limit, Stop Loss, Sizing 1 / Sizing 2) and the same sheet formulas, so you
+//  can drag the lines on the chart and see shares / risk change instantly.
+// ============================================================
+const US_KEY = 'cts_ussizing_v1';
+const US_PUSHKEY = 'cts_ussizing_pushkey';
+const US_LINES = [
+  { k:'E', name:'Buy Stop',          color:'#0a7c4e', style:0, drag:true  },
+  { k:'D', name:'Buy Limit',         color:'#4fae8a', style:0, drag:true  },
+  { k:'F', name:'Stop Loss',         color:'#c8293a', style:0, drag:true  },
+  { k:'C', name:'Sizing 1 (BB)',     color:'#1d4ed8', style:0, drag:true  },
+  { k:'G', name:'Sizing 2 (3W low)', color:'#7c3aed', style:0, drag:true  },
+  { k:'H', name:'Target',            color:'#a05c00', style:2, drag:false },
+];
+const US = { tickers: [], sel: null, tf: 'D', settings: { risk: 650, port: 150000, base: 350000, week: 'auto' } };
+let usChart = null, usSeries = null, usLineObjs = {}, usDrag = null, usSnap = null, usInited = false;
+
+const usR2 = v => Math.round(v * 100) / 100;
+const usEtDate = ms => new Date(ms).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+function usAddDays(ds, n) { const d = new Date(ds + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function usMonday(ds) { const d = new Date(ds + 'T00:00:00Z'); const w = d.getUTCDay(); d.setUTCDate(d.getUTCDate() + (w === 0 ? -6 : 1 - w)); return d.toISOString().slice(0, 10); }
+const usEsc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+// ── Saving / loading what you typed and dragged ──────────────
+function usSave() {
+  try {
+    localStorage.setItem(US_KEY, JSON.stringify({
+      sel: US.sel, tf: US.tf, settings: US.settings,
+      tickers: US.tickers.map(t => ({ sym: t.sym, setup: t.setup, ov: t.ov, ovDay: t.ovDay })),
+    }));
+  } catch (e) {}
+}
+function usLoad() {
+  try {
+    const s = JSON.parse(localStorage.getItem(US_KEY) || 'null');
+    if (!s) return;
+    US.sel = s.sel || null; US.tf = s.tf === 'W' ? 'W' : 'D';
+    Object.assign(US.settings, s.settings || {});
+    const today = usEtDate(Date.now());
+    US.tickers = (s.tickers || []).map(t => ({
+      sym: t.sym, setup: t.setup || 'Pullback',
+      ov: t.ovDay === today ? (t.ov || {}) : {},            // adjustments only last for the day
+      ovDay: t.ovDay === today ? t.ovDay : null,
+      bars: null, auto: null, err: null,
+    }));
+  } catch (e) {}
+}
+
+// ── Data: same Yahoo daily bars (6 months) the Apps Script uses ──
+async function usFetchBars(sym) {
+  const r = await fetch(`/api/yf?ticker=${encodeURIComponent(sym.replace(/\./g, '-'))}&range=6mo&interval=1d`);
+  if (!r.ok) throw new Error('No price data');
+  const j = await r.json();
+  const res = j?.chart?.result?.[0];
+  if (!res) throw new Error('No price data');
+  const byDay = new Map();
+  parseYFResult(res).bars.filter(b => b.h != null && b.l != null).forEach(b => {
+    const d = usEtDate(b.t);
+    byDay.set(d, { d, wk: usMonday(d), o: b.o, h: b.h, l: b.l, c: b.c });
+  });
+  const bars = [...byDay.values()].sort((a, b) => a.d < b.d ? -1 : 1);
+  if (!bars.length) throw new Error('No price data');
+  return bars;
+}
+
+// ── The script's levels (generateTradePlans) ─────────────────
+function usAutoLevels(bars) {
+  const S = US.settings;
+  const today = usEtDate(Date.now()), thisMon = usMonday(today);
+  const dow = new Date(today + 'T00:00:00Z').getUTCDay();
+  const prior = S.week === 'prior' || (S.week === 'auto' && dow === 1);   // Monday pre-market → use last week
+  let mon = prior ? usAddDays(thisMon, -7) : thisMon;
+  let wb = bars.filter(b => b.wk === mon);
+  if (!wb.length) {                                                       // weekend / holiday: fall back to latest week with bars
+    const lastWk = bars[bars.length - 1].wk;
+    mon = prior ? usAddDays(lastWk, -7) : lastWk;
+    wb = bars.filter(b => b.wk === mon);
+    if (!wb.length) throw new Error('No bars for that week');
+  }
+  const weekHigh = Math.max(...wb.map(b => b.h)), weekLow = Math.min(...wb.map(b => b.l));
+  const G = Math.min(...bars.filter(b => b.d >= usAddDays(thisMon, -14)).map(b => b.l));   // this week + 2 prior weeks
+  const weeks = new Map();
+  bars.forEach(b => { const w = weeks.get(b.wk); if (!w) weeks.set(b.wk, { c: b.c }); else w.c = b.c; });
+  const closes = [...weeks.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1).map(e => e[1].c);
+  if (closes.length < 20) throw new Error(`Only ${closes.length} weeks of data (need 20)`);
+  const last = closes.slice(-20), sma = last.reduce((a, b) => a + b, 0) / 20;
+  const sd = Math.sqrt(last.reduce((s, c) => s + (c - sma) ** 2, 0) / 20);
+  const buyStop = weekHigh + 0.01;
+  return { C: usR2(sma + 2 * sd), D: usR2(buyStop * 1.005), E: usR2(buyStop), F: usR2(weekLow - 0.01), G: usR2(G) };
+}
+
+// Levels in use = script's value, unless you changed it. The limit follows the stop until you move the limit itself.
+function usLv(t) {
+  t = t || usCur();
+  if (!t || !t.auto) return null;
+  const a = t.auto, o = t.ov || {};
+  const E = o.E != null ? o.E : a.E;
+  const D = o.D != null ? o.D : (o.E != null ? usR2(E * 1.005) : a.D);
+  return { C: o.C != null ? o.C : a.C, D, E, F: o.F != null ? o.F : a.F, G: o.G != null ? o.G : a.G };
+}
+
+// ── The sheet's formulas (columns H, K–T) ────────────────────
+function usCalc(L, setup) {
+  const S = US.settings, { C, D, E, F, G } = L;
+  const H = C + (C - G);
+  let K = (C - G) > 0 ? S.risk / (C - G) : 0;
+  if (setup === 'Duration') K *= 2;
+  const M = K * D, N = Math.abs(H * K - C * K), O = -Math.abs(F * K - D * K);
+  const Q = K > 0 ? (F - C) / C : null;
+  const R = M > 0 ? M / S.port : null;
+  return {
+    H, K,
+    Pers: Q == null ? null : (Q < -0.10 ? (Q < -0.15 ? 600 : 800) : 1000) / D,
+    M, N, O,
+    P: K > 0 && O ? N / Math.abs(O) : null,
+    Q, R,
+    S: R > 0 ? O / S.base : null,
+    T: R > 0 ? Math.round(-Math.abs(G * K - C * K) / S.base * 1e4) / 1e4 : null,
+  };
+}
+
+const usCur = () => US.tickers.find(t => t.sym === US.sel) || null;
+const usToast = (m, k) => (typeof showToast === 'function' ? showToast(m, k) : console.log(m));
+
+// ── Tickers list ─────────────────────────────────────────────
+function usCleanSym(s) { return String(s || '').toUpperCase().replace(/^.*:/, '').replace(/[^A-Z0-9.\-^]/g, '').slice(0, 12); }
+async function usAddSyms(list, setups) {
+  let first = null;
+  list.forEach((raw, i) => {
+    const sym = usCleanSym(raw);
+    if (!sym || US.tickers.some(t => t.sym === sym)) return;
+    US.tickers.push({ sym, setup: (setups && setups[i]) || 'Pullback', ov: {}, ovDay: null, bars: null, auto: null, err: null });
+    first = first || sym;
+  });
+  if (first && !US.sel) US.sel = first;
+  if (first && !setups) US.sel = first;
+  usSave(); usRenderList(); usRenderTable();
+  await usLoadAll();
+}
+function usAddFromInput() {
+  const el = document.getElementById('us-add');
+  usAddSyms(el.value.split(/[\s,;]+/)); el.value = '';
+}
+function usRemove(sym, ev) {
+  ev.stopPropagation();
+  US.tickers = US.tickers.filter(t => t.sym !== sym);
+  if (US.sel === sym) US.sel = US.tickers[0] ? US.tickers[0].sym : null;
+  usSave(); usRenderAll();
+}
+function usSelect(sym) { US.sel = sym; usSave(); usRenderAll(); }
+function usSetSetup(sym, v) { const t = US.tickers.find(x => x.sym === sym); if (t) { t.setup = v; usSave(); usRenderTable(); usUpdateLines(); } }
+
+async function usLoadOne(t) {
+  try { t.bars = await usFetchBars(t.sym); t.auto = usAutoLevels(t.bars); t.err = null; }
+  catch (e) { t.err = e.message; t.auto = null; }
+}
+async function usLoadAll() {
+  await Promise.all(US.tickers.filter(t => !t.bars || !t.auto).map(usLoadOne));
+  usRenderAll();
+}
+async function usRefreshAll() {
+  US.tickers.forEach(t => { t.bars = null; });
+  await usLoadAll();
+  usToast('Prices refreshed');
+}
+function usSettingChanged(recalc) {
+  const g = id => document.getElementById(id);
+  const S = US.settings;
+  S.risk = Number(g('us-s-risk').value) || S.risk; S.port = Number(g('us-s-port').value) || S.port;
+  S.base = Number(g('us-s-base').value) || S.base; S.week = g('us-s-week').value;
+  if (recalc) US.tickers.forEach(t => { if (t.bars) { try { t.auto = usAutoLevels(t.bars); t.err = null; } catch (e) { t.err = e.message; } } });
+  usSave(); usRenderAll();
+}
+function usResetAuto() { const t = usCur(); if (!t) return; t.ov = {}; t.ovDay = null; usSave(); usRenderAll(); }
+function usSetTf(tf) { US.tf = tf; usSave(); usRenderAll(); }
+
+// ── Rendering ────────────────────────────────────────────────
+function usRenderList() {
+  document.getElementById('us-list').innerHTML = US.tickers.length ? US.tickers.map(t => {
+    const adj = Object.keys(t.ov || {}).length;
+    return `<div class="us-tk ${t.sym === US.sel ? 'sel' : ''}" onclick="usSelect('${usEsc(t.sym)}')">
+      <b>${usEsc(t.sym)}</b>${t.err ? `<span class="bad" title="${usEsc(t.err)}">error</span>` : (adj ? '<span class="adj">adjusted</span>' : '')}
+      <span class="x" title="Remove" onclick="usRemove('${usEsc(t.sym)}',event)">✕</span></div>`;
+  }).join('') : '<div style="color:var(--text3);font-size:12px">No tickers yet.</div>';
+}
+const usF = (v, d = 2) => v == null || !isFinite(v) ? '—' : Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+const usPct = (v, d = 2) => v == null || !isFinite(v) ? '—' : (v * 100).toFixed(d) + '%';
+
+function usRenderTable() {
+  document.getElementById('us-thead').innerHTML = ['Ticker', 'Setup', 'Sizing 1', 'Buy Limit', 'Buy Stop', 'Cut', 'Sizing 2', 'Target', 'Shares', 'Personal', 'Capital', 'Profit', 'Risk', 'RRR', 'Stop %', 'Portfolio %', 'Cut risk %', 'Size risk %'].map(h => `<th>${h}</th>`).join('');
+  document.getElementById('us-tbody').innerHTML = US.tickers.map(t => {
+    const L = usLv(t);
+    const sel = t.sym === US.sel ? 'sel' : '';
+    if (!L) return `<tr class="${sel}" onclick="usSelect('${usEsc(t.sym)}')"><td>${usEsc(t.sym)}</td><td colspan="17" style="text-align:left;color:var(--text3)">${t.err ? usEsc(t.err) : 'loading…'}</td></tr>`;
+    const c = usCalc(L, t.setup), ov = t.ov || {};
+    const inp = k => `<td><input type="number" step="0.01" class="${ov[k] != null || (k === 'D' && ov.E != null) ? 'ov' : ''}" value="${L[k]}" onclick="event.stopPropagation()" onchange="usTypeLevel('${usEsc(t.sym)}','${k}',this.value)"></td>`;
+    const neg = v => v != null && v < 0 ? ' class="neg"' : '';
+    return `<tr class="${sel}" onclick="usSelect('${usEsc(t.sym)}')">
+      <td><b>${usEsc(t.sym)}</b></td>
+      <td><select onclick="event.stopPropagation()" onchange="usSetSetup('${usEsc(t.sym)}',this.value)">${['Pullback', 'Duration', 'Other'].map(o => `<option${o === t.setup ? ' selected' : ''}>${o}</option>`).join('')}</select></td>
+      ${inp('C')}${inp('D')}${inp('E')}${inp('F')}${inp('G')}
+      <td>${usF(c.H)}</td><td>${c.K > 0 ? Math.round(c.K) : '—'}</td><td>${usF(c.Pers, 1)}</td>
+      <td>${usF(c.M)}</td><td class="pos">${usF(c.N)}</td><td${neg(c.O)}>${usF(c.O)}</td><td>${usF(c.P)}</td>
+      <td${neg(c.Q)}>${usPct(c.Q)}</td><td>${usPct(c.R)}</td><td${neg(c.S)}>${usPct(c.S)}</td><td${neg(c.T)}>${usPct(c.T)}</td></tr>`;
+  }).join('');
+}
+function usTypeLevel(sym, k, val) {
+  const t = US.tickers.find(x => x.sym === sym), v = usR2(parseFloat(val));
+  if (!t || !(v > 0)) { usRenderTable(); return; }
+  t.ov[k] = v; t.ovDay = usEtDate(Date.now());
+  usSave(); usRenderList(); usRenderTable(); usUpdateLines();
+}
+
+function usWeekly(bars) {
+  const m = new Map();
+  bars.forEach(b => {
+    const w = m.get(b.wk);
+    if (!w) m.set(b.wk, { time: b.wk, open: b.o, high: b.h, low: b.l, close: b.c });
+    else { w.high = Math.max(w.high, b.h); w.low = Math.min(w.low, b.l); w.close = b.c; }
+  });
+  return [...m.values()].sort((a, b) => a.time < b.time ? -1 : 1);
+}
+
+function usBuildChart() {
+  const el = document.getElementById('us-chart'), msg = document.getElementById('us-chart-msg');
+  if (usChart) { usChart.remove(); usChart = null; usSeries = null; usLineObjs = {}; }
+  const t = usCur();
+  document.getElementById('us-head').textContent = t ? t.sym : 'US sizing';
+  document.getElementById('us-tf-d').classList.toggle('on', US.tf === 'D');
+  document.getElementById('us-tf-w').classList.toggle('on', US.tf === 'W');
+  if (!t || !t.bars || !t.auto) {
+    msg.style.display = 'flex';
+    msg.textContent = t ? (t.err ? `${t.sym}: ${t.err}` : `Loading ${t.sym}…`) : 'Add a ticker on the left to see its levels.';
+    return;
+  }
+  msg.style.display = 'none';
+  usChart = LightweightCharts.createChart(el, {
+    autoSize: true,
+    layout: { background: { color: '#ffffff' }, textColor: '#4a5162' },
+    grid: { vertLines: { color: '#f0f1f4' }, horzLines: { color: '#f0f1f4' } },
+    rightPriceScale: { borderColor: '#e2e4e9', scaleMargins: { top: 0.08, bottom: 0.08 } },
+    timeScale: { borderColor: '#e2e4e9', rightOffset: 4 },
+  });
+  usSeries = usChart.addCandlestickSeries({
+    upColor: '#0a7c4e', downColor: '#c82828', borderVisible: false, wickUpColor: '#0a7c4e', wickDownColor: '#c82828',
+    priceLineVisible: false,
+    // Keep every level on screen even if it sits outside the candles
+    autoscaleInfoProvider: orig => {
+      const r = orig(); const L = usSnap || usLv();
+      if (!r || !L) return r;
+      const c = usCalc(L, (usCur() || {}).setup);
+      const vals = [L.C, L.D, L.E, L.F, L.G, c.H].filter(v => isFinite(v));
+      r.priceRange.minValue = Math.min(r.priceRange.minValue, ...vals);
+      r.priceRange.maxValue = Math.max(r.priceRange.maxValue, ...vals);
+      return r;
+    },
+  });
+  usSeries.setData(US.tf === 'W' ? usWeekly(t.bars) : t.bars.map(b => ({ time: b.d, open: b.o, high: b.h, low: b.l, close: b.c })));
+  usUpdateLines();
+  usChart.timeScale().fitContent();
+}
+
+function usUpdateLines() {
+  const t = usCur();
+  if (!usSeries || !t) return;
+  const L = usLv(t); if (!L) return;
+  const c = usCalc(L, t.setup);
+  const vals = { ...L, H: c.H };
+  const titles = {
+    E: `Buy Stop · ${c.K > 0 ? Math.round(c.K) + ' sh' : '—'}`,
+    D: 'Buy Limit',
+    F: `Stop Loss · risk ${usF(Math.abs(c.O), 0)}`,
+    C: 'Sizing 1 (BB)', G: 'Sizing 2 (3W low)', H: `Target · RRR ${usF(c.P, 2)}`,
+  };
+  US_LINES.forEach(ln => {
+    const opts = { price: vals[ln.k], title: titles[ln.k], color: ln.color, lineWidth: ln.drag ? 2 : 1, lineStyle: ln.style, axisLabelVisible: true };
+    if (usLineObjs[ln.k]) usLineObjs[ln.k].applyOptions(opts);
+    else usLineObjs[ln.k] = usSeries.createPriceLine(opts);
+  });
+  document.getElementById('us-sub').textContent = `${t.setup} · ${c.K > 0 ? Math.round(c.K) + ' shares' : 'sizing 1 must be above sizing 2'} · risk ${usF(Math.abs(c.O), 0)} · RRR ${usF(c.P, 2)}`;
+}
+
+function usRenderAll() { usRenderList(); usRenderTable(); usBuildChart(); }
+
+// ── Dragging the lines ───────────────────────────────────────
+function usBindDrag() {
+  const el = document.getElementById('us-chart');
+  const pt = e => (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e;
+  const yOf = e => pt(e).clientY - el.getBoundingClientRect().top;
+  const xOk = e => pt(e).clientX - el.getBoundingClientRect().left < el.clientWidth - (usChart ? usChart.priceScale('right').width() : 0);
+  const near = e => {
+    const L = usLv(); if (!usSeries || !L || !xOk(e)) return null;
+    const y = yOf(e); let best = null, bd = 9;
+    US_LINES.forEach(ln => {
+      if (!ln.drag) return;
+      const c = usSeries.priceToCoordinate(L[ln.k]);
+      if (c != null && Math.abs(c - y) < bd) { bd = Math.abs(c - y); best = ln.k; }
+    });
+    return best;
+  };
+  const start = e => {
+    const k = near(e); if (!k) return;
+    usDrag = k; usSnap = usLv();
+    usChart.applyOptions({ handleScroll: false, handleScale: false });
+    e.preventDefault(); e.stopPropagation();
+  };
+  const move = e => {
+    if (!usDrag) return;
+    e.preventDefault();
+    const p = usSeries.coordinateToPrice(yOf(e));
+    if (p == null || !(p > 0)) return;
+    const t = usCur(); t.ov[usDrag] = usR2(p); t.ovDay = usEtDate(Date.now());
+    usUpdateLines(); usRenderTable();
+  };
+  const end = () => {
+    if (!usDrag) return;
+    usDrag = null; usSnap = null;
+    if (usChart) usChart.applyOptions({ handleScroll: true, handleScale: true });
+    usSave(); usRenderList();
+  };
+  el.addEventListener('mousedown', start, true);
+  el.addEventListener('touchstart', start, { capture: true, passive: false });
+  el.addEventListener('mousemove', e => { if (!usDrag) el.classList.toggle('us-hover', !!near(e)); }, true);
+  window.addEventListener('mousemove', move);
+  window.addEventListener('touchmove', move, { passive: false });
+  window.addEventListener('mouseup', end);
+  window.addEventListener('touchend', end);
+}
+
+// ── Link to the US Calc sheet (through the server; the secret stays there) ──
+async function usSheetCall(path, body) {
+  let key = localStorage.getItem(US_PUSHKEY);
+  if (!key) { key = window.prompt('Enter your sheet push key (set once in Railway as US_SIZING_PUSH_KEY):'); if (!key) throw new Error('Cancelled'); }
+  const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-US-Sizing-Key': key }, body: JSON.stringify(body || {}) });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) { localStorage.removeItem(US_PUSHKEY); throw new Error('Wrong push key — try again'); }
+  if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
+  try { localStorage.setItem(US_PUSHKEY, key); } catch (e) {}
+  return j;
+}
+async function usImportSheet() {
+  try {
+    const j = await usSheetCall('/api/us-sizing/sheet');
+    const rows = (j.rows || []).filter(r => r.ticker);
+    if (!rows.length) return usToast('No tickers in US Calc');
+    const setups = rows.map(r => (['Pullback', 'Duration'].includes(r.setup) ? r.setup : 'Pullback'));
+    await usAddSyms(rows.map(r => r.ticker), setups);
+    usToast(`Imported ${rows.length} ticker(s) from the sheet`);
+  } catch (e) { usToast(e.message, 'error'); }
+}
+function usModal(html) { const m = document.getElementById('us-modal'); document.getElementById('us-modal-box').innerHTML = html; m.style.display = 'flex'; }
+function usModalClose() { document.getElementById('us-modal').style.display = 'none'; }
+function usPushRows() {
+  return US.tickers.map(t => { const L = usLv(t); return L && { ticker: t.sym, setup: t.setup, ...L }; }).filter(Boolean);
+}
+async function usPushToSheet() {
+  const rows = usPushRows();
+  if (!rows.length) return usToast('Nothing to push yet', 'error');
+  try {
+    const j = await usSheetCall('/api/us-sizing/push', { rows, dryRun: true });
+    const ch = j.changes || [];
+    const f = v => v == null || v === '' ? '—' : Number(v).toFixed(2);
+    usModal(`<h3 style="margin-bottom:6px">Write to the US Calc sheet?</h3>
+      <div style="color:var(--text2)">This overwrites columns C–G (and the setup in A only on a new row). Your formulas in H onward are not touched.</div>
+      <table><tr><th>Ticker</th><th>Sheet row</th><th>Sizing 1</th><th>Limit</th><th>Stop</th><th>Cut</th><th>Sizing 2</th></tr>
+      ${ch.map(c => `<tr><td>${usEsc(c.ticker)}</td><td>${c.row ? c.row + (c.isNew ? ' (new)' : '') : '—'}</td>
+        ${['C', 'D', 'E', 'F', 'G'].map(k => `<td>${c.error ? '' : `<span style="color:var(--text3)">${f(c.old && c.old[k])}</span> → <b>${f(c.new && c.new[k])}</b>`}</td>`).join('')}</tr>
+        ${c.error ? `<tr><td colspan="7" style="text-align:left;color:var(--red)">${usEsc(c.ticker)}: ${usEsc(c.error)}</td></tr>` : ''}`).join('')}</table>
+      <div style="display:flex;gap:8px;justify-content:flex-end"><button class="us-btn" onclick="usModalClose()">Cancel</button>
+      <button class="us-btn primary" onclick="usDoPush()">Write to sheet</button></div>`);
+  } catch (e) { usToast(e.message, 'error'); }
+}
+async function usDoPush() {
+  usModalClose();
+  try {
+    const j = await usSheetCall('/api/us-sizing/push', { rows: usPushRows(), dryRun: false });
+    usToast(`Sheet updated (${(j.changes || []).filter(c => !c.error).length} row(s))`);
+  } catch (e) { usToast(e.message, 'error'); }
+}
+
+// ── Start-up (first time the tab is opened) ──────────────────
+function usInit() {
+  if (!usInited) {
+    usInited = true;
+    usLoad();
+    const S = US.settings, g = id => document.getElementById(id);
+    g('us-s-risk').value = S.risk; g('us-s-port').value = S.port; g('us-s-base').value = S.base; g('us-s-week').value = S.week;
+    usBindDrag();
+    document.getElementById('us-modal').addEventListener('click', e => { if (e.target.id === 'us-modal') usModalClose(); });
+    if (!US.sel && US.tickers[0]) US.sel = US.tickers[0].sym;
+    usRenderAll();
+    usLoadAll();
+  } else {
+    usRenderAll();      // the chart can't size itself while the tab is hidden, so rebuild it on show
   }
 }
 </script>
