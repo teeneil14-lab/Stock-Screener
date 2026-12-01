@@ -18690,22 +18690,23 @@ function usLv(t) {
 
 // ── The sheet's formulas (columns H, K–T) ────────────────────
 function usCalc(L, setup, side) {
-  const SH = side === 'S', sg = SH ? -1 : 1;
+  // Exactly the sheet's formulas. For a short, Sizing 1 is below Sizing 2, so shares (and capital, portfolio %) come out negative, as in the sheet.
+  const SH = side === 'S';
   const S = US.settings, { C, D, E, F, G } = L;
-  const H = C + (C - G);                      // short: C - (G - C), same formula
-  let K = sg * (C - G) > 0 ? S.risk / Math.abs(C - G) : 0;
+  const H = C + (C - G);
+  let K = (SH ? C < G : C > G) ? S.risk / (C - G) : 0;
   if (setup === 'Duration') K *= 2;
   const M = K * D, N = Math.abs(H * K - C * K), O = -Math.abs(F * K - D * K);
-  const Q = K > 0 ? sg * (F - C) / C : null;   // always negative = adverse move to the stop
-  const R = M > 0 ? M / S.port : null;
+  const Q = K !== 0 ? (F - C) / C : null;
+  const R = K !== 0 ? M / S.port : null;
   return {
     H, K,
     Pers: Q == null ? null : (Q < -0.10 ? (Q < -0.15 ? 600 : 800) : 1000) / D,
     M, N, O,
-    P: K > 0 && O ? N / Math.abs(O) : null,
+    P: K !== 0 && O ? N / Math.abs(O) : null,
     Q, R,
-    S: R > 0 ? O / S.base : null,
-    T: R > 0 ? Math.round(-Math.abs(G * K - C * K) / S.base * 1e4) / 1e4 : null,
+    S: K !== 0 ? O / S.base : null,
+    T: K !== 0 ? Math.round(-Math.abs(G * K - C * K) / S.base * 1e4) / 1e4 : null,
   };
 }
 
@@ -18714,12 +18715,12 @@ const usToast = (m, k) => (typeof showToast === 'function' ? showToast(m, k) : c
 
 // ── Tickers list ─────────────────────────────────────────────
 function usCleanSym(s) { return String(s || '').toUpperCase().replace(/^.*:/, '').replace(/[^A-Z0-9.\-^]/g, '').slice(0, 12); }
-async function usAddSyms(list, setups) {
+async function usAddSyms(list, setups, sides) {
   let first = null;
   list.forEach((raw, i) => {
     const sym = usCleanSym(raw);
     if (!sym || US.tickers.some(t => t.sym === sym)) return;
-    US.tickers.push({ sym, side: 'L', setup: (setups && setups[i]) || 'Pullback', ov: {}, ovDay: null, bars: null, auto: null, err: null });
+    US.tickers.push({ sym, side: (sides && sides[i]) || 'L', setup: (setups && setups[i]) || 'Pullback', ov: {}, ovDay: null, bars: null, auto: null, err: null });
     first = first || sym;
   });
   if (first && !US.sel) US.sel = first;
@@ -18800,7 +18801,7 @@ function usRenderTable() {
       <td><b>${usEsc(t.sym)}</b></td>
       <td><select onclick="event.stopPropagation()" onchange="usSetSetup('${usEsc(t.sym)}',this.value)">${['Pullback', 'Duration', 'Other'].map(o => `<option${o === t.setup ? ' selected' : ''}>${o}</option>`).join('')}</select></td>
       ${inp('C')}${inp('D')}${inp('E')}${inp('F')}${inp('G')}
-      <td>${usF(c.H)}</td><td>${c.K > 0 ? Math.round(c.K) : '—'}</td><td>${usF(c.Pers, 1)}</td>
+      <td>${usF(c.H)}</td><td>${c.K !== 0 ? Math.round(c.K) : '—'}</td><td>${usF(c.Pers, 1)}</td>
       <td>${usF(c.M)}</td><td class="pos">${usF(c.N)}</td><td${neg(c.O)}>${usF(c.O)}</td><td>${usF(c.P)}</td>
       <td${neg(c.Q)}>${usPct(c.Q)}</td><td>${usPct(c.R)}</td><td${neg(c.S)}>${usPct(c.S)}</td><td${neg(c.T)}>${usPct(c.T)}</td></tr>`;
   }).join('');
@@ -18956,7 +18957,7 @@ function usUpdateLines() {
   const SH = t.side === 'S';
   const vals = { ...L, H: c.H };
   const titles = {
-    E: `${SH ? 'Sell Stop' : 'Buy Stop'} · ${c.K > 0 ? Math.round(c.K) + ' sh' : '—'}`,
+    E: `${SH ? 'Sell Stop' : 'Buy Stop'} · ${c.K !== 0 ? Math.round(c.K) + ' sh' : '—'}`,
     D: SH ? 'Sell Limit' : 'Buy Limit',
     F: `${SH ? 'Buy Stop (cover)' : 'Stop Loss'} · risk ${usF(Math.abs(c.O), 0)}`,
     C: SH ? 'Sizing 1 (BB low)' : 'Sizing 1 (BB)', G: SH ? 'Sizing 2 (3W high)' : 'Sizing 2 (3W low)', H: `Target · RRR ${usF(c.P, 2)}`,
@@ -18967,7 +18968,7 @@ function usUpdateLines() {
     else usLineObjs[ln.k] = usSeries.createPriceLine(opts);
   });
   usLabelText = titles; usPlaceLabels();
-  document.getElementById('us-sub').textContent = `${t.setup} · ${c.K > 0 ? Math.round(c.K) + ' shares' : 'sizing 1 must be above sizing 2'} · risk ${usF(Math.abs(c.O), 0)} · RRR ${usF(c.P, 2)}`;
+  document.getElementById('us-sub').textContent = `${t.setup} · ${c.K !== 0 ? Math.round(c.K) + ' shares' : (t.side === 'S' ? 'sizing 1 must be below sizing 2' : 'sizing 1 must be above sizing 2')} · risk ${usF(Math.abs(c.O), 0)} · RRR ${usF(c.P, 2)}`;
 }
 
 // Line labels sit in the middle of the chart (not at the right edge where the newest candles are)
@@ -19084,18 +19085,18 @@ async function usImportSheet() {
     const rows = (j.rows || []).filter(r => r.ticker);
     if (!rows.length) return usToast('No tickers in US Calc');
     const setups = rows.map(r => (['Pullback', 'Duration'].includes(r.setup) ? r.setup : 'Pullback'));
-    await usAddSyms(rows.map(r => r.ticker), setups);
+    await usAddSyms(rows.map(r => r.ticker), setups, rows.map(r => (Number(r.C) > 0 && Number(r.G) > 0 && Number(r.C) < Number(r.G) ? 'S' : 'L')));
     usToast(`Imported ${rows.length} ticker(s) from the sheet`);
   } catch (e) { usToast(e.message, 'error'); }
 }
 function usModal(html) { const m = document.getElementById('us-modal'); document.getElementById('us-modal-box').innerHTML = html; m.style.display = 'flex'; }
 function usModalClose() { document.getElementById('us-modal').style.display = 'none'; }
 function usPushRows() {
-  return US.tickers.filter(t => t.side !== 'S').map(t => { const L = usLv(t); return L && { ticker: t.sym, setup: t.setup, ...L }; }).filter(Boolean);
+  return US.tickers.map(t => { const L = usLv(t); return L && { ticker: t.sym, setup: t.setup, ...L }; }).filter(Boolean);
 }
 async function usPushToSheet() {
   const rows = usPushRows();
-  if (!rows.length) return usToast(US.tickers.some(t => t.side === 'S') ? 'Short tickers are not pushed to the sheet (it only sizes longs)' : 'Nothing to push yet', 'error');
+  if (!rows.length) return usToast('Nothing to push yet', 'error');
   try {
     const j = await usSheetCall('/api/us-sizing/push', { rows, dryRun: true });
     const ch = j.changes || [];
