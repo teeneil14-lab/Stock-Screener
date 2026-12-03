@@ -1,1748 +1,2018 @@
 {
-  "generatedAt": "2026-10-02T00:00:00.000Z",
-  "source": "TradingView scanner (philippines market) via MCP \u2014 total_revenue_yoy_growth_ttm/fq and net_income_yoy_growth_ttm/fq columns. Preferred shares, warrants and a few thinly-traded issues return no quote data on the screener and stay null.",
+  "generatedAt": "2026-12-03T02:48:34.000Z",
+  "source": "TradingView scanner (philippines market) via Chrome \u2014 total_revenue_yoy_growth_ttm/fq and net_income_yoy_growth_ttm/fq columns. Rows ordered by value traded (Value.Traded) at pull time, highest first. Preferred shares, warrants and a few thinly-traded issues return no data and stay null.",
   "coverage": {
-    "fetched": 214,
+    "fetched": 247,
     "total": 251
   },
   "data": {
-    "BNCOM": {
-      "name": "BANK COMMERCE",
-      "revenueGrowthTTM": 14.712698629489696,
-      "earningsGrowthTTM": 9.253824021802004,
-      "earningsGrowthQtr": 13.95696102202286,
-      "revenueGrowthQtr": 10.366388358993065
+    "ICT": {
+      "name": "INTL CONTAINER",
+      "revenueGrowthTTM": 29.76926446957011,
+      "earningsGrowthTTM": 30.558526968577464,
+      "earningsGrowthQtr": 26.848950155539818,
+      "revenueGrowthQtr": 33.349730658424804,
+      "valueTraded": 191561280
     },
-    "FAF": {
-      "name": "FIRST ABACUS",
-      "revenueGrowthTTM": -23.049072872892793,
-      "earningsGrowthTTM": -64.18505719831748,
-      "earningsGrowthQtr": 43.54572543016622,
-      "revenueGrowthQtr": -34.25310817395481
+    "MER": {
+      "name": "MERALCO",
+      "revenueGrowthTTM": 16.82583253887373,
+      "earningsGrowthTTM": 20.565752360708007,
+      "earningsGrowthQtr": 39.410025024645485,
+      "revenueGrowthQtr": 25.90362397863228,
+      "valueTraded": 62978954
     },
-    "ASLAG": {
-      "name": "RASLAG",
-      "revenueGrowthTTM": 69.97297241145341,
-      "earningsGrowthTTM": 1646.6631061833305,
-      "earningsGrowthQtr": 212.29427072430184,
-      "revenueGrowthQtr": 55.54860727550241
-    },
-    "PPC": {
-      "name": "PRYCE CORP",
-      "revenueGrowthTTM": 3.8039355983015937,
-      "earningsGrowthTTM": 7.852770554335731,
-      "earningsGrowthQtr": -3.549122740279411,
-      "revenueGrowthQtr": 8.040191252741815
-    },
-    "DELM": {
-      "name": "DEL MONTE",
-      "revenueGrowthTTM": -46.018416829965844,
-      "earningsGrowthTTM": null,
-      "earningsGrowthQtr": 211.63377280544574,
-      "revenueGrowthQtr": 16.07085430568367
-    },
-    "GSMI": {
-      "name": "GINEBRA",
-      "revenueGrowthTTM": 4.177452537983366,
-      "earningsGrowthTTM": 12.549685116819745,
-      "earningsGrowthQtr": -2.1417596296995507,
-      "revenueGrowthQtr": -2.2432763219047405
-    },
-    "CROWN": {
-      "name": "CROWN ASIA",
-      "revenueGrowthTTM": 9.088421104549688,
-      "earningsGrowthTTM": 43.490474790681155,
-      "earningsGrowthQtr": 117.48496472343624,
-      "revenueGrowthQtr": 53.33386395736079
-    },
-    "PMPC": {
-      "name": "PANASONIC",
-      "revenueGrowthTTM": -4.1487733117674095,
-      "earningsGrowthTTM": -79.92742348121645,
-      "earningsGrowthQtr": -78.083838409454,
-      "revenueGrowthQtr": -7.034020204723346
-    },
-    "ABA": {
-      "name": "ABACORE CAPITAL",
-      "revenueGrowthTTM": -8.565816029441033,
-      "earningsGrowthTTM": -65.12710372925025,
-      "earningsGrowthQtr": 8.08021514891511,
-      "revenueGrowthQtr": 8.569964913414244
-    },
-    "ALLHC": {
-      "name": "AYALA LAND LOG",
-      "revenueGrowthTTM": -19.98296423248749,
-      "earningsGrowthTTM": -74.67143897173905,
-      "earningsGrowthQtr": -91.36733776290154,
-      "revenueGrowthQtr": -10.424911920675068
-    },
-    "DDMPR": {
-      "name": "DDMP RT",
-      "revenueGrowthTTM": 8.271472976854744,
-      "earningsGrowthTTM": 24.352733080389992,
-      "earningsGrowthQtr": 5.805966012101182,
-      "revenueGrowthQtr": 3.8721443454778
-    },
-    "DMW": {
-      "name": "DM WENCESLAO",
-      "revenueGrowthTTM": null,
-      "earningsGrowthTTM": null,
-      "earningsGrowthQtr": null
-    },
-    "EGRN": {
-      "name": "EVERWOODS",
-      "revenueGrowthTTM": -4.292551934821321,
-      "earningsGrowthTTM": -47.48281788712101,
-      "earningsGrowthQtr": 99.66753499514289,
-      "revenueGrowthQtr": -20.615459380094507
-    },
-    "ELI": {
-      "name": "EMPIRE EAST",
-      "revenueGrowthTTM": -5.734275663781144,
-      "earningsGrowthTTM": 3.4180641373306786,
-      "earningsGrowthQtr": -53.463043682039746,
-      "revenueGrowthQtr": -47.5572209455888
-    },
-    "GERI": {
-      "name": "GLOBAL ESTATE",
-      "revenueGrowthTTM": -6.532633867462949,
-      "earningsGrowthTTM": 6.94931339811803,
-      "earningsGrowthQtr": -19.06095869041376,
-      "revenueGrowthQtr": -29.64157121713289
-    },
-    "PHES": {
-      "name": "PHIL ESTATES",
-      "revenueGrowthTTM": -7.492035382704739,
-      "earningsGrowthTTM": -159.61099245494202,
-      "earningsGrowthQtr": null,
-      "revenueGrowthQtr": 154.01856358042306
-    },
-    "PREIT": {
-      "name": "PREMIERE RT",
-      "revenueGrowthTTM": -36.96251265825492,
-      "earningsGrowthTTM": -483.0462592805617,
-      "earningsGrowthQtr": -60.80064084568243,
-      "revenueGrowthQtr": -48.84641802976581
-    },
-    "DFNN": {
-      "name": "DFNN INC",
-      "revenueGrowthTTM": -54.394736353000404,
-      "earningsGrowthTTM": -24.181014995973836,
-      "earningsGrowthQtr": 22.794804653864905,
-      "revenueGrowthQtr": -5.764905854989939
-    },
-    "IS": {
-      "name": "ISLAND INFO",
-      "revenueGrowthTTM": 5,
-      "earningsGrowthTTM": 50.79766811171562,
-      "earningsGrowthQtr": null,
-      "revenueGrowthQtr": 4.9999999999999964
-    },
-    "WPI": {
-      "name": "WATERFRONT",
-      "revenueGrowthTTM": -6.520788037583902,
-      "earningsGrowthTTM": -104.52383711624755,
-      "earningsGrowthQtr": 205.556356854838,
-      "revenueGrowthQtr": -9.755217227556207
-    },
-    "MEDIC": {
-      "name": "MEDILINES",
-      "revenueGrowthTTM": 20.554458322978512,
-      "earningsGrowthTTM": 1544.131488702341,
-      "earningsGrowthQtr": 56.11229282670402,
-      "revenueGrowthQtr": 12.082503429047362
-    },
-    "CPGPB": {
-      "name": "CPG PREF B",
-      "revenueGrowthTTM": null,
-      "earningsGrowthTTM": null,
-      "earningsGrowthQtr": null
-    },
-    "EEIPB": {
-      "name": "EEI PREF B",
-      "revenueGrowthTTM": null,
-      "earningsGrowthTTM": null,
-      "earningsGrowthQtr": null
-    },
-    "GTPPB": {
-      "name": "GTCAP PREF B",
-      "revenueGrowthTTM": null,
-      "earningsGrowthTTM": null,
-      "earningsGrowthQtr": null
-    },
-    "HTI": {
-      "name": "HAUS TALK",
-      "revenueGrowthTTM": -20.854260210878593,
-      "earningsGrowthTTM": -28.77367777960006,
-      "earningsGrowthQtr": -54.03769450504113,
-      "revenueGrowthQtr": -38.80459145424215
-    },
-    "MFIN": {
-      "name": "MAKATI FINANCE",
-      "revenueGrowthTTM": -43.621837607545636,
-      "earningsGrowthTTM": -400.8332701001946,
-      "earningsGrowthQtr": -83.79798115619363,
-      "revenueGrowthQtr": -5.260811846369324
-    },
-    "AB": {
-      "name": "ATOK",
-      "revenueGrowthTTM": null,
-      "earningsGrowthTTM": -1188.4837037363443,
-      "earningsGrowthQtr": 28.395097859886594,
-      "revenueGrowthQtr": null
-    },
-    "BRNPB": {
-      "name": "BRN PREF B",
-      "revenueGrowthTTM": null,
-      "earningsGrowthTTM": null,
-      "earningsGrowthQtr": null
-    },
-    "PRF4A": {
-      "name": "PCOR PREF 4A",
-      "revenueGrowthTTM": null,
-      "earningsGrowthTTM": null,
-      "earningsGrowthQtr": null
-    },
-    "SMC2N": {
-      "name": "SMC PREF 2N",
-      "revenueGrowthTTM": null,
-      "earningsGrowthTTM": null,
-      "earningsGrowthQtr": null
-    },
-    "SMC2O": {
-      "name": "SMC PREF 2O",
-      "revenueGrowthTTM": null,
-      "earningsGrowthTTM": null,
-      "earningsGrowthQtr": null
-    },
-    "DWC": {
-      "name": "DISCOVERY WORLD",
-      "revenueGrowthTTM": -0.6438692192568619,
-      "earningsGrowthTTM": -85.39473297317758,
-      "earningsGrowthQtr": 41.37850875976942,
-      "revenueGrowthQtr": 6.572573827712466
-    },
-    "HI": {
-      "name": "HOUSE OF INV",
-      "revenueGrowthTTM": 46.44950043285785,
-      "earningsGrowthTTM": 106.06485800291199,
-      "earningsGrowthQtr": 312.97046792704333,
-      "revenueGrowthQtr": 70.97538107319497
-    },
-    "BRNP": {
-      "name": "BRN PREF A",
-      "revenueGrowthTTM": null,
-      "earningsGrowthTTM": null,
-      "earningsGrowthQtr": null
-    },
-    "SMC2V": {
-      "name": "SMC PREF 2V",
-      "revenueGrowthTTM": null,
-      "earningsGrowthTTM": null,
-      "earningsGrowthQtr": null
-    },
-    "TFHI": {
-      "name": "TOP FRONTIER",
-      "revenueGrowthTTM": 15.239302984394193,
-      "earningsGrowthTTM": -91.14580831131396,
-      "earningsGrowthQtr": -72.46501986526171,
-      "revenueGrowthQtr": 50.3429566072581
-    },
-    "FDC": {
-      "name": "FILINVEST DEV",
-      "revenueGrowthTTM": 8.794819856567202,
-      "earningsGrowthTTM": 6.500580794892001,
-      "earningsGrowthQtr": -9.652640667197153,
-      "revenueGrowthQtr": 13.661978786460486
-    },
-    "EMI": {
-      "name": "EMPERADOR",
-      "revenueGrowthTTM": -1.6186740289934805,
-      "earningsGrowthTTM": -43.95183067559002,
-      "earningsGrowthQtr": -15.299770319583402,
-      "revenueGrowthQtr": 9.237204683684238
-    },
-    "KEP": {
-      "name": "KEPPEL PROP",
+    "GCASH": {
+      "name": "Mynt, Inc.",
       "revenueGrowthTTM": null,
       "earningsGrowthTTM": null,
       "earningsGrowthQtr": null,
-      "revenueGrowthQtr": null
+      "revenueGrowthQtr": null,
+      "valueTraded": 39998043
     },
-    "PRF4D": {
-      "name": "PCOR PREF 4D",
-      "revenueGrowthTTM": null,
+    "BDO": {
+      "name": "BDO UNIBANK",
+      "revenueGrowthTTM": 9.976475877738794,
+      "earningsGrowthTTM": 3.8028169014084505,
+      "earningsGrowthQtr": 1.873442506229975,
+      "revenueGrowthQtr": 12.307201580458292,
+      "valueTraded": 33951200
+    },
+    "SM": {
+      "name": "SM INVESTMENTS",
+      "revenueGrowthTTM": 4.281232394204269,
+      "earningsGrowthTTM": 11.836621525696096,
+      "earningsGrowthQtr": 11.589209490677158,
+      "revenueGrowthQtr": 2.5996837446616623,
+      "valueTraded": 32119450
+    },
+    "GLO": {
+      "name": "GLOBE TELECOM",
+      "revenueGrowthTTM": 4.825161402543482,
+      "earningsGrowthTTM": 1.255651313188519,
+      "earningsGrowthQtr": 3.5204611815569256,
+      "revenueGrowthQtr": 5.2260520811891755,
+      "valueTraded": 31998200
+    },
+    "TEL": {
+      "name": "PLDT",
+      "revenueGrowthTTM": 0.9754806683274476,
+      "earningsGrowthTTM": -13.805104408352667,
+      "earningsGrowthQtr": -15.453074433656958,
+      "revenueGrowthQtr": 0.9498798681343241,
+      "valueTraded": 28835640
+    },
+    "AT": {
+      "name": "ATLAS MINING",
+      "revenueGrowthTTM": 66.66229321698583,
       "earningsGrowthTTM": null,
-      "earningsGrowthQtr": null
+      "earningsGrowthQtr": 238.97120498448086,
+      "revenueGrowthQtr": 94.75695434350165,
+      "valueTraded": 23444244
+    },
+    "ALI": {
+      "name": "AYALA LAND",
+      "revenueGrowthTTM": -6.672219396306558,
+      "earningsGrowthTTM": 23.872485560164066,
+      "earningsGrowthQtr": -16.058855296371696,
+      "revenueGrowthQtr": -12.17024622097623,
+      "valueTraded": 22125344
+    },
+    "MEG": {
+      "name": "MEGAWORLD",
+      "revenueGrowthTTM": 1.9298533359054932,
+      "earningsGrowthTTM": 1.834650567386288,
+      "earningsGrowthQtr": 1.5828042380119562,
+      "revenueGrowthQtr": 4.679723925280052,
+      "valueTraded": 19036340
+    },
+    "AC": {
+      "name": "AYALA CORP",
+      "revenueGrowthTTM": 6.623229999974235,
+      "earningsGrowthTTM": -5.320549981370297,
+      "earningsGrowthQtr": -41.46615785302984,
+      "revenueGrowthQtr": 9.639432443518444,
+      "valueTraded": 18516150
+    },
+    "DHI": {
+      "name": "Dominion Holdings, Inc.",
+      "revenueGrowthTTM": null,
+      "earningsGrowthTTM": -10.53500637307551,
+      "earningsGrowthQtr": 11.269700469867692,
+      "revenueGrowthQtr": null,
+      "valueTraded": 14618250
+    },
+    "BPI": {
+      "name": "BANK PH ISLANDS",
+      "revenueGrowthTTM": 11.775767610141902,
+      "earningsGrowthTTM": 0.7499321004721835,
+      "earningsGrowthQtr": -8.319164328559777,
+      "revenueGrowthQtr": 8.087098458784087,
+      "valueTraded": 13618612.5
     },
     "LTL": {
       "name": "PNB HLDG",
       "revenueGrowthTTM": null,
       "earningsGrowthTTM": null,
       "earningsGrowthQtr": null,
-      "revenueGrowthQtr": null
+      "revenueGrowthQtr": null,
+      "valueTraded": 12111120
     },
-    "TOPA1": {
-      "name": "TOP PREF A1",
-      "revenueGrowthTTM": null,
-      "earningsGrowthTTM": null,
-      "earningsGrowthQtr": null
-    },
-    "MWC": {
-      "name": "MANILA WATER",
-      "revenueGrowthTTM": 10.77696627733998,
-      "earningsGrowthTTM": 41.44054714465147,
-      "earningsGrowthQtr": -7.63477639487225,
-      "revenueGrowthQtr": 10.835393592152625
-    },
-    "LFM": {
-      "name": "LIBERTY FLOUR",
-      "revenueGrowthTTM": 17.16405296199823,
-      "earningsGrowthTTM": 1262.4051971633087,
-      "earningsGrowthQtr": -44.83621293956862,
-      "revenueGrowthQtr": 17.585663985419266
-    },
-    "RLC": {
-      "name": "ROBINSONS LAND",
-      "revenueGrowthTTM": 14.202440562790262,
-      "earningsGrowthTTM": 7.523899770718305,
-      "earningsGrowthQtr": 8.02965426105602,
-      "revenueGrowthQtr": 9.474894282090055
-    },
-    "PIZZA": {
-      "name": "SHAKEYS PIZZA",
-      "revenueGrowthTTM": 9.691566588629582,
-      "earningsGrowthTTM": -37.47895957276048,
-      "earningsGrowthQtr": -40.74694382178509,
-      "revenueGrowthQtr": 5.940341013340646
-    },
-    "SMC2L": {
-      "name": "SMC PREF 2L",
-      "revenueGrowthTTM": null,
-      "earningsGrowthTTM": null,
-      "earningsGrowthQtr": null
-    },
-    "AGI": {
-      "name": "ALLIANCE GLOBAL",
-      "revenueGrowthTTM": -16.4362634189792,
-      "earningsGrowthTTM": -22.75888488517896,
-      "earningsGrowthQtr": -0.6940523394642604,
-      "revenueGrowthQtr": 5.824137860310451
-    },
-    "RLT": {
-      "name": "PHIL REALTY",
-      "revenueGrowthTTM": -39.89387513612853,
-      "earningsGrowthTTM": -0.16065936397540082,
-      "earningsGrowthQtr": -9.688826215354036,
-      "revenueGrowthQtr": 29.76708961965183
-    },
-    "MRC": {
-      "name": "MRC ALLIED",
-      "revenueGrowthTTM": null,
-      "earningsGrowthTTM": null,
-      "earningsGrowthQtr": -27.592443807810678,
-      "revenueGrowthQtr": 0
-    },
-    "CAT": {
-      "name": "CNTRL AZUCARERA",
-      "revenueGrowthTTM": -64.75971317112993,
-      "earningsGrowthTTM": -66.31775826679575,
-      "earningsGrowthQtr": 96.16872554887553,
-      "revenueGrowthQtr": 26.11497398244356
-    },
-    "AC": {
-      "name": "AYALA CORP",
-      "revenueGrowthTTM": 5.0042594993109875,
-      "earningsGrowthTTM": 41.42906366970266,
-      "earningsGrowthQtr": 1.4007717963908504,
-      "revenueGrowthQtr": 10.358593744400672
-    },
-    "BLOOM": {
-      "name": "BLOOMBERRY",
-      "revenueGrowthTTM": -4.845937994985448,
-      "earningsGrowthTTM": -1041.6478836430147,
-      "earningsGrowthQtr": 76.07576039858203,
-      "revenueGrowthQtr": 10.887308583068352
-    },
-    "MWIDE": {
-      "name": "MEGAWIDE",
-      "revenueGrowthTTM": -7.727273268943646,
-      "earningsGrowthTTM": 50.055113101315825,
-      "earningsGrowthQtr": 21.083718383396636,
-      "revenueGrowthQtr": -11.474064598732694
-    },
-    "SHNG": {
-      "name": "SHANG PROP",
-      "revenueGrowthTTM": 4.882111083206177,
-      "earningsGrowthTTM": -51.19669763215404,
-      "earningsGrowthQtr": 30.438392781226085,
-      "revenueGrowthQtr": 19.952209415650337
-    },
-    "FJP": {
-      "name": "FJ PRINCE A",
-      "revenueGrowthTTM": 284.1040678096599,
-      "earningsGrowthTTM": 941.8026769948092,
-      "earningsGrowthQtr": 628.1631693966148,
-      "revenueGrowthQtr": 404.679270740994
-    },
-    "LBC": {
-      "name": "LBC EXPRESS",
-      "revenueGrowthTTM": 0.8880808476345519,
-      "earningsGrowthTTM": -12.230515840969337,
-      "earningsGrowthQtr": 115.92869630735387,
-      "revenueGrowthQtr": 8.832184486186504
-    },
-    "PNB": {
-      "name": "PHIL NATL BANK",
-      "revenueGrowthTTM": -0.5586327228169878,
-      "earningsGrowthTTM": 17.404260575009463,
-      "earningsGrowthQtr": 28.338401891205674,
-      "revenueGrowthQtr": 2.054658256124794
-    },
-    "REDC": {
-      "name": "REPOWER ENERGY",
-      "revenueGrowthTTM": 41.80911474886812,
-      "earningsGrowthTTM": 113.92556410734527,
-      "earningsGrowthQtr": 45.73644261531889,
-      "revenueGrowthQtr": 36.556014546312575
-    },
-    "CEBCP": {
-      "name": "CEB PREF",
-      "revenueGrowthTTM": 7.152671011612953,
-      "earningsGrowthTTM": -123.90819376385869,
-      "earningsGrowthQtr": -164.55425458852818,
-      "revenueGrowthQtr": 7.074164210846602
-    },
-    "ALTER": {
-      "name": "ALTERNERGY HLDG",
-      "revenueGrowthTTM": 31.094468655135287,
-      "earningsGrowthTTM": -46.07815492267275,
-      "earningsGrowthQtr": 0.5468302380624818,
-      "revenueGrowthQtr": 69.04524249901442
-    },
-    "MRSGI": {
-      "name": "METRO RETAIL",
-      "revenueGrowthTTM": 4.291305786915438,
-      "earningsGrowthTTM": 14.251195542663364,
-      "earningsGrowthQtr": 40.27734915963237,
-      "revenueGrowthQtr": 0.9845957850581687
-    },
-    "LCB": {
-      "name": "LEPANTO B",
-      "revenueGrowthTTM": 50.80135493064111,
-      "earningsGrowthTTM": 178.5272300774916,
-      "earningsGrowthQtr": 99.43163313547304,
-      "revenueGrowthQtr": 57.339050885148666
-    },
-    "SECB": {
-      "name": "SECURITY BANK",
-      "revenueGrowthTTM": 5.392182122286217,
-      "earningsGrowthTTM": 1.7343382985696982,
-      "earningsGrowthQtr": 11.304706886468887,
-      "revenueGrowthQtr": -10.699192096703182
-    },
-    "MEG": {
-      "name": "MEGAWORLD",
-      "revenueGrowthTTM": 1.5252493783688597,
-      "earningsGrowthTTM": 1.7180186474138233,
-      "earningsGrowthQtr": 0.9199053073299722,
-      "revenueGrowthQtr": 2.0022604412048355
-    },
-    "GEO": {
-      "name": "GEOGRACE",
-      "revenueGrowthTTM": null,
-      "earningsGrowthTTM": -160.48364813934725,
-      "earningsGrowthQtr": -113.98626578534503,
-      "revenueGrowthQtr": null
-    },
-    "MG": {
-      "name": "MG HLDG",
-      "revenueGrowthTTM": -10.347108863421784,
-      "earningsGrowthTTM": -41.975626434871074,
-      "earningsGrowthQtr": -150.40458110295032,
-      "revenueGrowthQtr": -69.68850246389792
-    },
-    "ION": {
-      "name": "IONICS",
-      "revenueGrowthTTM": 27.277826374143523,
-      "earningsGrowthTTM": 92.32765446679274,
-      "earningsGrowthQtr": 156.89314012975183,
-      "revenueGrowthQtr": 56.22263182427712
-    },
-    "SGI": {
-      "name": "SOLID GROUP",
-      "revenueGrowthTTM": 4.860756838098328,
-      "earningsGrowthTTM": -16.062026608667924,
-      "earningsGrowthQtr": -48.398461559768194,
-      "revenueGrowthQtr": -9.767911881019522
-    },
-    "FB": {
-      "name": "SMC FOODANDBEV",
-      "revenueGrowthTTM": 3.4028202057723798,
-      "earningsGrowthTTM": 5.265017667844523,
-      "earningsGrowthQtr": -8.979701572792042,
-      "revenueGrowthQtr": -0.1661421786126151
-    },
-    "IMI": {
-      "name": "INTEGRATED MICR",
-      "revenueGrowthTTM": -3.939789005632238,
-      "earningsGrowthTTM": null,
-      "earningsGrowthQtr": 138.76588296375212,
-      "revenueGrowthQtr": 6.374047194515208
-    },
-    "ROCK": {
-      "name": "ROCKWELL",
-      "revenueGrowthTTM": 19.088278858402298,
-      "earningsGrowthTTM": 50.5837436096676,
-      "earningsGrowthQtr": 24.736842105263158,
-      "revenueGrowthQtr": 37.22275795564127
-    },
-    "FOOD": {
-      "name": "ALLIANCE SELECT",
-      "revenueGrowthTTM": -1.3332992496640708,
-      "earningsGrowthTTM": -198.50292108790757,
-      "earningsGrowthQtr": -6812.8880490368165,
-      "revenueGrowthQtr": -6.035709713500418
-    },
-    "GREEN": {
-      "name": "GREENERGY",
-      "revenueGrowthTTM": null,
-      "earningsGrowthTTM": null,
-      "earningsGrowthQtr": null,
-      "revenueGrowthQtr": -18.996299132930048
-    },
-    "FLI": {
-      "name": "FILINVEST LAND",
-      "revenueGrowthTTM": 3.921684138979955,
-      "earningsGrowthTTM": -5.327219917162025,
-      "earningsGrowthQtr": 3.3348070138394,
-      "revenueGrowthQtr": 1.8928807498157083
-    },
-    "PHA": {
-      "name": "PRMIERE HORIZON",
-      "revenueGrowthTTM": -13.170083594080351,
-      "earningsGrowthTTM": -91.46584604954862,
-      "earningsGrowthQtr": 26.49771313519621,
-      "revenueGrowthQtr": -309.6888597984126
-    },
-    "DITO": {
-      "name": "DITO CME HLDG",
-      "revenueGrowthTTM": 22.819277818804387,
-      "earningsGrowthTTM": -259.7181656406175,
-      "earningsGrowthQtr": -166.34610835255842,
-      "revenueGrowthQtr": 17.553681999001594
-    },
-    "SEVN": {
-      "name": "PHIL SEVEN CORP",
-      "revenueGrowthTTM": 10.912843141020193,
-      "earningsGrowthTTM": -4.0184091941081235,
-      "earningsGrowthQtr": 3.3154428277796195,
-      "revenueGrowthQtr": 15.341068160355897
-    },
-    "PRC": {
-      "name": "PHIL RACING",
-      "revenueGrowthTTM": 35.665051657173265,
-      "earningsGrowthTTM": -782.4063445920544,
-      "earningsGrowthQtr": 7.130125870992646,
-      "revenueGrowthQtr": -33.266906430443115
-    },
-    "AEV": {
-      "name": "ABOITIZ EQUITY",
-      "revenueGrowthTTM": 21.406550303316596,
-      "earningsGrowthTTM": 56.70671834694083,
-      "earningsGrowthQtr": 40.33453357335582,
-      "revenueGrowthQtr": 36.82425147371135
-    },
-    "COL": {
-      "name": "COL FINANCIAL",
-      "revenueGrowthTTM": 1.8825037314369237,
-      "earningsGrowthTTM": 5.7038605013223425,
-      "earningsGrowthQtr": -1.9509152780371533,
-      "revenueGrowthQtr": 0.6254512951806215
-    },
-    "PSE": {
-      "name": "PHIL STOCK EXCH",
-      "revenueGrowthTTM": 45.02964739143711,
-      "earningsGrowthTTM": 0.675132617290945,
-      "earningsGrowthQtr": -9.845903415837551,
-      "revenueGrowthQtr": 8.94719355075872
-    },
-    "ECVC": {
-      "name": "EC VULCAN",
-      "revenueGrowthTTM": 40.36227304201571,
-      "earningsGrowthTTM": 66.36388097011483,
-      "earningsGrowthQtr": 148.82429778070025,
-      "revenueGrowthQtr": 90.44202891594705
-    },
-    "UPM": {
-      "name": "UNITED PARAGON",
-      "revenueGrowthTTM": null,
-      "earningsGrowthTTM": -214.26415801668114,
-      "earningsGrowthQtr": -174.92340956303843,
-      "revenueGrowthQtr": null
-    },
-    "UBP": {
-      "name": "UNION BANK",
-      "revenueGrowthTTM": 0.14302638450286584,
-      "earningsGrowthTTM": 34.48614843493253,
-      "earningsGrowthQtr": 70.68355848533803,
-      "revenueGrowthQtr": 0.9634489290121976
-    },
-    "COSCO": {
-      "name": "COSCO CAPITAL",
-      "revenueGrowthTTM": 9.323847025340429,
-      "earningsGrowthTTM": -0.4272609683959116,
-      "earningsGrowthQtr": -2.504993430760385,
-      "revenueGrowthQtr": 7.857268777549864
-    },
-    "LTG": {
-      "name": "LT GROUP",
-      "revenueGrowthTTM": 2.139224641117673,
-      "earningsGrowthTTM": 6.276439943286856,
-      "earningsGrowthQtr": 23.474456426810885,
-      "revenueGrowthQtr": 6.315671587147655
+    "SMPH": {
+      "name": "SM PRIME HLDG",
+      "revenueGrowthTTM": -2.265444479125636,
+      "earningsGrowthTTM": -4.03288807535196,
+      "earningsGrowthQtr": -14.96050447030438,
+      "revenueGrowthQtr": -11.187953543584403,
+      "valueTraded": 11001400.000000002
     },
     "AREIT": {
       "name": "AREIT RT",
-      "revenueGrowthTTM": 23.453646771749245,
-      "earningsGrowthTTM": 28.642404975371605,
-      "earningsGrowthQtr": 47.253343684043806,
-      "revenueGrowthQtr": 39.14538830308127
+      "revenueGrowthTTM": 21.17590128149642,
+      "earningsGrowthTTM": 25.763122604299205,
+      "earningsGrowthQtr": 21.89446425410077,
+      "revenueGrowthQtr": 16.07589399308538,
+      "valueTraded": 8837190
     },
-    "MAH": {
-      "name": "METRO ALLIANCE",
-      "revenueGrowthTTM": 15.8423877833204,
+    "RCR": {
+      "name": "RL COMM RT",
+      "revenueGrowthTTM": 43.364402262107745,
+      "earningsGrowthTTM": 71.98972191520609,
+      "earningsGrowthQtr": 33.73811769068901,
+      "revenueGrowthQtr": 18.57907758350487,
+      "valueTraded": 8083590.000000001
+    },
+    "PLUS": {
+      "name": "DIGIPLUS",
+      "revenueGrowthTTM": -30.281599499861372,
+      "earningsGrowthTTM": -18.95601886665045,
+      "earningsGrowthQtr": -155.36627135509272,
+      "revenueGrowthQtr": -32.30023349880049,
+      "valueTraded": 6552349.999999999
+    },
+    "MYNLD": {
+      "name": "MAYNILAD",
+      "revenueGrowthTTM": 4.7426532827882895,
+      "earningsGrowthTTM": 12.784275855821212,
+      "earningsGrowthQtr": 3.04051013913185,
+      "revenueGrowthQtr": 2.1462010787341774,
+      "valueTraded": 6214326
+    },
+    "IMI": {
+      "name": "INTEGRATED MICR",
+      "revenueGrowthTTM": -0.9868120004985163,
       "earningsGrowthTTM": null,
+      "earningsGrowthQtr": 23.685659188526355,
+      "revenueGrowthQtr": 2.7265253513235757,
+      "valueTraded": 5517224
+    },
+    "APX": {
+      "name": "APEX MINING",
+      "revenueGrowthTTM": 25.68766032571641,
+      "earningsGrowthTTM": 49.48611653695487,
+      "earningsGrowthQtr": 3.430095431687706,
+      "revenueGrowthQtr": 4.150073610477897,
+      "valueTraded": 5019248
+    },
+    "PNB": {
+      "name": "PHIL NATL BANK",
+      "revenueGrowthTTM": -0.17136266328904748,
+      "earningsGrowthTTM": 14.230493731024726,
+      "earningsGrowthQtr": 11.090159315840848,
+      "revenueGrowthQtr": 2.7761859579180994,
+      "valueTraded": 4178073
+    },
+    "MBT": {
+      "name": "METROBANK",
+      "revenueGrowthTTM": 5.959325461848894,
+      "earningsGrowthTTM": -1.8653412749517064,
+      "earningsGrowthQtr": -8.100064350064349,
+      "revenueGrowthQtr": 6.6568504480922,
+      "valueTraded": 4007809.5
+    },
+    "DMC": {
+      "name": "DMCI HLDG",
+      "revenueGrowthTTM": 3.229639110317405,
+      "earningsGrowthTTM": 16.856333770792194,
+      "earningsGrowthQtr": 34.66661576516743,
+      "revenueGrowthQtr": 6.547706959162154,
+      "valueTraded": 3401970
+    },
+    "JFC": {
+      "name": "JOLLIBEE",
+      "revenueGrowthTTM": 11.135590573253564,
+      "earningsGrowthTTM": -1.4549775963262737,
+      "earningsGrowthQtr": 7.431885399483908,
+      "revenueGrowthQtr": 14.896514748172867,
+      "valueTraded": 3278880
+    },
+    "PX": {
+      "name": "PX MINING",
+      "revenueGrowthTTM": 4.581319906734701,
+      "earningsGrowthTTM": -14.9347154998285,
+      "earningsGrowthQtr": 72.09892692444129,
+      "revenueGrowthQtr": 6.0373641558053555,
+      "valueTraded": 2992771
+    },
+    "CNVRG": {
+      "name": "CONVERGE",
+      "revenueGrowthTTM": 5.500562691932241,
+      "earningsGrowthTTM": -3.7669363094223627,
+      "earningsGrowthQtr": -11.877726327638387,
+      "revenueGrowthQtr": 5.450704421270606,
+      "valueTraded": 2825949
+    },
+    "BC": {
+      "name": "BENGUET",
+      "revenueGrowthTTM": 36.044489582627165,
+      "earningsGrowthTTM": 75.0557499353328,
       "earningsGrowthQtr": null,
-      "revenueGrowthQtr": -0.5688308771618376
+      "revenueGrowthQtr": 57.429173047473206,
+      "valueTraded": 2677510
     },
-    "BSC": {
-      "name": "BASIC ENERGY",
-      "revenueGrowthTTM": 34.85141571857187,
-      "earningsGrowthTTM": -104.05599489690023,
-      "earningsGrowthQtr": -120.74921665552122,
-      "revenueGrowthQtr": 53.35725789264343
+    "ACE": {
+      "name": "Acesite (Philippines) Hotel Corp.",
+      "revenueGrowthTTM": null,
+      "earningsGrowthTTM": -39.119898756266835,
+      "earningsGrowthQtr": -11.002233452988206,
+      "revenueGrowthQtr": null,
+      "valueTraded": 2486900
     },
-    "FCG": {
-      "name": "FIGARO GROUP",
-      "revenueGrowthTTM": 13.170578381788564,
-      "earningsGrowthTTM": -2.272906704594883,
-      "earningsGrowthQtr": 2.904695099283646,
-      "revenueGrowthQtr": 14.9134621175295
+    "SCC": {
+      "name": "SEMIRARA MINING",
+      "revenueGrowthTTM": -5.348060195017867,
+      "earningsGrowthTTM": 2.6773953492697764,
+      "earningsGrowthQtr": 65.7013274137154,
+      "revenueGrowthQtr": 6.000428313706399,
+      "valueTraded": 2250600
     },
-    "SRDC": {
-      "name": "SUPERCITY",
-      "revenueGrowthTTM": 123.05384199496025,
-      "earningsGrowthTTM": 91.05284392426624,
-      "earningsGrowthQtr": 34.36123961522197,
-      "revenueGrowthQtr": 185.2605059261354
+    "MONDE": {
+      "name": "MONDE NISSIN",
+      "revenueGrowthTTM": 6.90429047876055,
+      "earningsGrowthTTM": 877.7803134107036,
+      "earningsGrowthQtr": 1.5253968028570515,
+      "revenueGrowthQtr": 8.24160392874049,
+      "valueTraded": 2183896
+    },
+    "AGI": {
+      "name": "ALLIANCE GLOBAL",
+      "revenueGrowthTTM": -8.831946857648612,
+      "earningsGrowthTTM": -17.053674136134244,
+      "earningsGrowthQtr": 17.724889817266416,
+      "revenueGrowthQtr": 12.818094859029264,
+      "valueTraded": 2092229.9999999998
+    },
+    "PGOLD": {
+      "name": "PUREGOLD",
+      "revenueGrowthTTM": 11.393803391946872,
+      "earningsGrowthTTM": 17.526911760229485,
+      "earningsGrowthQtr": 39.79365906502926,
+      "revenueGrowthQtr": 13.786663686422084,
+      "valueTraded": 1945680.0000000002
+    },
+    "WEB": {
+      "name": "PHILWEB",
+      "revenueGrowthTTM": 62.40379363698122,
+      "earningsGrowthTTM": 96.15045385859825,
+      "earningsGrowthQtr": null,
+      "revenueGrowthQtr": 152.85999346218705,
+      "valueTraded": 1878711.9999999998
+    },
+    "MWC": {
+      "name": "MANILA WATER",
+      "revenueGrowthTTM": 11.322743120669095,
+      "earningsGrowthTTM": 15.860367984485228,
+      "earningsGrowthQtr": -25.252271323047005,
+      "revenueGrowthQtr": 11.553976721057262,
+      "valueTraded": 1749330
+    },
+    "OGP": {
+      "name": "OCEANAGOLD",
+      "revenueGrowthTTM": 47.076528129896005,
+      "earningsGrowthTTM": 159.19282891014794,
+      "earningsGrowthQtr": 13.62790728297715,
+      "revenueGrowthQtr": 14.069655532910636,
+      "valueTraded": 1716910
+    },
+    "MWIDE": {
+      "name": "MEGAWIDE",
+      "revenueGrowthTTM": 9.230000709257533,
+      "earningsGrowthTTM": 81.16335895899473,
+      "earningsGrowthQtr": 117.220407391435,
+      "revenueGrowthQtr": 52.30881363215419,
+      "valueTraded": 1647945
+    },
+    "CBC": {
+      "name": "CHINABANK",
+      "revenueGrowthTTM": 2.787802949224646,
+      "earningsGrowthTTM": 13.844831331464272,
+      "earningsGrowthQtr": 12.773545219353377,
+      "revenueGrowthQtr": 16.45623539745499,
+      "valueTraded": 1510785
+    },
+    "FEU": {
+      "name": "FAR EASTERN U",
+      "revenueGrowthTTM": 4.229836235779265,
+      "earningsGrowthTTM": -4.845311663340405,
+      "earningsGrowthQtr": 51.34134838562664,
+      "revenueGrowthQtr": 12.393122291657525,
+      "valueTraded": 1509600
+    },
+    "ION": {
+      "name": "IONICS",
+      "revenueGrowthTTM": 32.149184060974854,
+      "earningsGrowthTTM": 112.66296298679816,
+      "earningsGrowthQtr": 79.06797118340813,
+      "revenueGrowthQtr": 33.63871474807274,
+      "valueTraded": 1506890
+    },
+    "URC": {
+      "name": "UNIV ROBINA",
+      "revenueGrowthTTM": 3.8813592812545816,
+      "earningsGrowthTTM": -8.638525545815568,
+      "earningsGrowthQtr": 11.00519061377249,
+      "revenueGrowthQtr": 6.839838357232499,
+      "valueTraded": 1442342
+    },
+    "JGS": {
+      "name": "JG SUMMIT",
+      "revenueGrowthTTM": null,
+      "earningsGrowthTTM": null,
+      "earningsGrowthQtr": -82.92021030010798,
+      "revenueGrowthQtr": -2.086801696332059,
+      "valueTraded": 1379316
+    },
+    "TUGS": {
+      "name": "HARBOR STAR",
+      "revenueGrowthTTM": 10.415812878154165,
+      "earningsGrowthTTM": null,
+      "earningsGrowthQtr": 356.80101857858324,
+      "revenueGrowthQtr": 32.460233743593434,
+      "valueTraded": 1245530
+    },
+    "MGENR": {
+      "name": "MGEN Renewables Inc.",
+      "revenueGrowthTTM": 301.20496806311195,
+      "earningsGrowthTTM": -67.32260678649915,
+      "earningsGrowthQtr": null,
+      "revenueGrowthQtr": 1062.9732825284268,
+      "valueTraded": 1231200
+    },
+    "LTG": {
+      "name": "LT GROUP",
+      "revenueGrowthTTM": 1.9079932931455985,
+      "earningsGrowthTTM": 8.094575330587043,
+      "earningsGrowthQtr": 15.59277612913608,
+      "revenueGrowthQtr": 2.129685118667868,
+      "valueTraded": 1219914
+    },
+    "SMC": {
+      "name": "SAN MIGUEL CORP",
+      "revenueGrowthTTM": 25.06218993299829,
+      "earningsGrowthTTM": -66.32188498402556,
+      "earningsGrowthQtr": -171.5759312320917,
+      "revenueGrowthQtr": 34.43260376387049,
+      "valueTraded": 1137963
     },
     "WLCON": {
       "name": "WILCON DEPOT",
-      "revenueGrowthTTM": 9.429037831402171,
-      "earningsGrowthTTM": 14.042298686233886,
-      "earningsGrowthQtr": 2.362696680235071,
-      "revenueGrowthQtr": 12.715618082234784
+      "revenueGrowthTTM": 7.774583364025626,
+      "earningsGrowthTTM": 2.4230597655038304,
+      "earningsGrowthQtr": -22.085656748171996,
+      "revenueGrowthQtr": 2.430463788687341,
+      "valueTraded": 970960
     },
-    "BRNPC": {
-      "name": "BRN PREF C",
+    "SECB": {
+      "name": "SECURITY BANK",
+      "revenueGrowthTTM": -3.996721108282019,
+      "earningsGrowthTTM": -0.8074121857727191,
+      "earningsGrowthQtr": -3.0161342959353483,
+      "revenueGrowthQtr": -16.564463726427423,
+      "valueTraded": 968796
+    },
+    "UBP": {
+      "name": "UNION BANK",
+      "revenueGrowthTTM": 3.036171649846468,
+      "earningsGrowthTTM": 35.21929031899803,
+      "earningsGrowthQtr": -6.8114003754973185,
+      "revenueGrowthQtr": 6.780641987263334,
+      "valueTraded": 946440
+    },
+    "RLC": {
+      "name": "ROBINSONS LAND",
+      "revenueGrowthTTM": 9.312545081574182,
+      "earningsGrowthTTM": 4.144432765041457,
+      "earningsGrowthQtr": 3.763587895540154,
+      "revenueGrowthQtr": 4.317116448280233,
+      "valueTraded": 918528
+    },
+    "MREIT": {
+      "name": "MREIT RT",
+      "revenueGrowthTTM": 36.99572001598433,
+      "earningsGrowthTTM": 28.811457556544696,
+      "earningsGrowthQtr": 106.35511168118398,
+      "revenueGrowthQtr": 90.20180318080297,
+      "valueTraded": 861900
+    },
+    "SSI": {
+      "name": "SSI GROUP",
+      "revenueGrowthTTM": 10.355806439290879,
+      "earningsGrowthTTM": -42.6722924668117,
+      "earningsGrowthQtr": -30.31997444806256,
+      "revenueGrowthQtr": 10.536205933404661,
+      "valueTraded": 858600
+    },
+    "CNPF": {
+      "name": "CENTURY FOOD",
+      "revenueGrowthTTM": 14.477565849093219,
+      "earningsGrowthTTM": -5.941362537846475,
+      "earningsGrowthQtr": -46.147646404376566,
+      "revenueGrowthQtr": 11.55833343165635,
+      "valueTraded": 765905
+    },
+    "ABG": {
+      "name": "ASIABEST GROUP",
       "revenueGrowthTTM": null,
-      "earningsGrowthTTM": null,
-      "earningsGrowthQtr": null
+      "earningsGrowthTTM": -50.65751666263969,
+      "earningsGrowthQtr": 12.629167311005238,
+      "revenueGrowthQtr": null,
+      "valueTraded": 746455
     },
-    "BCOR": {
-      "name": "BERJAYA",
-      "revenueGrowthTTM": -0.35528168172310026,
-      "earningsGrowthTTM": -296.2457143905442,
-      "earningsGrowthQtr": -91.35987122974115,
-      "revenueGrowthQtr": -10.1520848951803
-    },
-    "SHLPH": {
-      "name": "SHELL PILIPINAS",
-      "revenueGrowthTTM": 13.603155455850438,
-      "earningsGrowthTTM": -434.7894855605274,
-      "earningsGrowthQtr": -2054.6759994227164,
-      "revenueGrowthQtr": 49.033100573237114
+    "FILRT": {
+      "name": "FILINVEST RT",
+      "revenueGrowthTTM": 26.925668813717884,
+      "earningsGrowthTTM": -10.96773045170739,
+      "earningsGrowthQtr": 16.947231001528895,
+      "revenueGrowthQtr": -2.046414726050027,
+      "valueTraded": 736820
     },
     "NIKL": {
       "name": "NICKEL ASIA",
       "revenueGrowthTTM": 40.351292817073386,
       "earningsGrowthTTM": 228.67259479667962,
       "earningsGrowthQtr": 130.69925524814,
-      "revenueGrowthQtr": 56.518049951100636
+      "revenueGrowthQtr": 56.518049951100636,
+      "valueTraded": 734850
     },
-    "PCOR": {
-      "name": "PETRON",
-      "revenueGrowthTTM": 27.089622915254402,
-      "earningsGrowthTTM": 132.6898326898327,
-      "earningsGrowthQtr": null,
-      "revenueGrowthQtr": 87.41478707836204
-    },
-    "PXP": {
-      "name": "PXP ENERGY",
-      "revenueGrowthTTM": null,
-      "earningsGrowthTTM": null,
-      "earningsGrowthQtr": -70.82134867369767,
-      "revenueGrowthQtr": -98.28422961909897
-    },
-    "CIC": {
-      "name": "CONCEPCION",
-      "revenueGrowthTTM": 0.3443956993021552,
-      "earningsGrowthTTM": -56.76639207672808,
-      "earningsGrowthQtr": -89.3825777932847,
-      "revenueGrowthQtr": -1.4170932942245575
-    },
-    "OGP": {
-      "name": "OCEANAGOLD",
-      "revenueGrowthTTM": 57.66092960379277,
-      "earningsGrowthTTM": 372.73791031637273,
-      "earningsGrowthQtr": 142.7237609198837,
-      "revenueGrowthQtr": 42.95651287350689
-    },
-    "BDO": {
-      "name": "BDO UNIBANK",
-      "revenueGrowthTTM": 9.314183478044063,
-      "earningsGrowthTTM": 4.91381590018511,
-      "earningsGrowthQtr": -1.4346516187652432,
-      "revenueGrowthQtr": 11.013427109974424
-    },
-    "SLI": {
-      "name": "STA LUCIA LAND",
-      "revenueGrowthTTM": -12.379999601098444,
-      "earningsGrowthTTM": -31.256564347453107,
-      "earningsGrowthQtr": -23.263428001806506,
-      "revenueGrowthQtr": -11.080334493730025
-    },
-    "PAL": {
-      "name": "PAL HLDG",
-      "revenueGrowthTTM": 7.693472428994712,
-      "earningsGrowthTTM": -98.5755097626286,
-      "earningsGrowthQtr": -283.6548665317948,
-      "revenueGrowthQtr": 10.769626603712124
-    },
-    "PHR": {
-      "name": "PH RESORTS GRP",
-      "revenueGrowthTTM": -33.161309051843546,
-      "earningsGrowthTTM": null,
-      "earningsGrowthQtr": 99.34554260906806,
-      "revenueGrowthQtr": -47.61654810437455
-    },
-    "WEB": {
-      "name": "PHILWEB",
-      "revenueGrowthTTM": 23.249456351815944,
-      "earningsGrowthTTM": 83.1503548570848,
-      "earningsGrowthQtr": null,
-      "revenueGrowthQtr": 95.9811533024114
-    },
-    "ALI": {
-      "name": "AYALA LAND",
-      "revenueGrowthTTM": -5.225829866035042,
-      "earningsGrowthTTM": 24.34450484969831,
-      "earningsGrowthQtr": -15.744779130303863,
-      "revenueGrowthQtr": -5.451148281717331
-    },
-    "APX": {
-      "name": "APEX MINING",
-      "revenueGrowthTTM": 39.30029010610594,
-      "earningsGrowthTTM": 70.19564229651323,
-      "earningsGrowthQtr": 49.730564652051335,
-      "revenueGrowthQtr": 30.295118160263463
-    },
-    "SPNEC": {
-      "name": "SP NEW ENERGY",
-      "revenueGrowthTTM": 82.52952396013903,
-      "earningsGrowthTTM": -84.99173829247268,
-      "earningsGrowthQtr": 59.74058089536636,
-      "revenueGrowthQtr": 139.79069310447264
-    },
-    "ATNB": {
-      "name": "ATN HLDG B",
-      "revenueGrowthTTM": 84.75368493103718,
-      "earningsGrowthTTM": -53.151591812218754,
-      "earningsGrowthQtr": 273.85358695440914,
-      "revenueGrowthQtr": 296.2787229052212
-    },
-    "CDC": {
-      "name": "CITYLAND DEVT",
-      "revenueGrowthTTM": 25.00306821684251,
-      "earningsGrowthTTM": 10.315645596059014,
-      "earningsGrowthQtr": 2.124839659961038,
-      "revenueGrowthQtr": 3.127283696879172
-    },
-    "CPG": {
-      "name": "CENTURY PROP",
-      "revenueGrowthTTM": 8.4162959848801,
-      "earningsGrowthTTM": 5.173408271139198,
-      "earningsGrowthQtr": -2.754705904596699,
-      "revenueGrowthQtr": 3.2648953326905783
+    "AEV": {
+      "name": "ABOITIZ EQUITY",
+      "revenueGrowthTTM": 20.526261499179473,
+      "earningsGrowthTTM": 12.273825743691317,
+      "earningsGrowthQtr": -53.87158592561089,
+      "revenueGrowthQtr": 18.647323579640002,
+      "valueTraded": 712320
     },
     "CREIT": {
       "name": "CITICORE RT",
-      "revenueGrowthTTM": 0.04086910213699949,
-      "earningsGrowthTTM": 0.16187005956752343,
-      "earningsGrowthQtr": 4.240999432067852,
-      "revenueGrowthQtr": 3.2852929967668363
+      "revenueGrowthTTM": -0.02613412917699876,
+      "earningsGrowthTTM": -0.04338825925216715,
+      "earningsGrowthQtr": -0.782271075684787,
+      "revenueGrowthQtr": -0.09170360975926317,
+      "valueTraded": 708400
     },
-    "IPM": {
-      "name": "IPM HLDG",
-      "revenueGrowthTTM": 12.48237190564059,
-      "earningsGrowthTTM": -101.12805056449704,
-      "earningsGrowthQtr": -779.0392611117078,
-      "revenueGrowthQtr": 4.967841294794029
+    "SGP": {
+      "name": "SYNERGY GRID",
+      "revenueGrowthTTM": 84.34001536835424,
+      "earningsGrowthTTM": 191.32695065991757,
+      "earningsGrowthQtr": 156.2740016796845,
+      "revenueGrowthQtr": 40.22356958854275,
+      "valueTraded": 671770
     },
-    "MARC": {
-      "name": "MARCVENTURES",
-      "revenueGrowthTTM": 51.13378763644363,
-      "earningsGrowthTTM": 137.17961347031206,
-      "earningsGrowthQtr": 122.05990748774155,
-      "revenueGrowthQtr": 62.358331299839875
+    "CPG": {
+      "name": "CENTURY PROP",
+      "revenueGrowthTTM": -0.2305226591756598,
+      "earningsGrowthTTM": 9.952958125398908,
+      "earningsGrowthQtr": 33.25752931747218,
+      "revenueGrowthQtr": -5.681911042958142,
+      "valueTraded": 671340
     },
-    "MWP7A": {
-      "name": "MWIDE PREF 7A",
-      "revenueGrowthTTM": null,
-      "earningsGrowthTTM": null,
-      "earningsGrowthQtr": null
+    "DITO": {
+      "name": "DITO CME HLDG",
+      "revenueGrowthTTM": 19.8970903730929,
+      "earningsGrowthTTM": -59.21295598964789,
+      "earningsGrowthQtr": 7.7011381234007,
+      "revenueGrowthQtr": 13.186753578492732,
+      "valueTraded": 598500
     },
-    "SMC2S": {
-      "name": "SMC PREF 2S",
-      "revenueGrowthTTM": 15.066102250287958,
-      "earningsGrowthTTM": -71.3831359094438,
-      "earningsGrowthQtr": -64.77567298105683,
-      "revenueGrowthQtr": 49.955218951339795
+    "COSCO": {
+      "name": "COSCO CAPITAL",
+      "revenueGrowthTTM": 9.757116369996394,
+      "earningsGrowthTTM": 2.1522389057266325,
+      "earningsGrowthQtr": 12.580306986734534,
+      "revenueGrowthQtr": 11.568335650485599,
+      "valueTraded": 576534
     },
-    "AGIW": {
-      "name": "AGI WARRANT",
-      "revenueGrowthTTM": null,
-      "earningsGrowthTTM": null,
-      "earningsGrowthQtr": null
-    },
-    "GPH": {
-      "name": "GRAND PLAZA",
-      "revenueGrowthTTM": -0.3528096827478412,
-      "earningsGrowthTTM": -186.65482751925262,
-      "earningsGrowthQtr": -38.907946499647196,
-      "revenueGrowthQtr": -10.505946039638111
-    },
-    "SMC2R": {
-      "name": "SMC PREF 2R",
-      "revenueGrowthTTM": 15.066102250287958,
-      "earningsGrowthTTM": -71.3831359094438,
-      "earningsGrowthQtr": -64.77567298105683,
-      "revenueGrowthQtr": 49.955218951339795
-    },
-    "MVC": {
-      "name": "MABUHAY VINYL",
-      "revenueGrowthTTM": 10.794413573778803,
-      "earningsGrowthTTM": 56.49557070749049,
-      "earningsGrowthQtr": 120.47714184980609,
-      "revenueGrowthQtr": 30.781894862968105
-    },
-    "MED": {
-      "name": "MEDCO HLDG",
-      "revenueGrowthTTM": -39.051541501123985,
-      "earningsGrowthTTM": -31.679608062963304,
-      "earningsGrowthQtr": -556.3554868817796,
-      "revenueGrowthQtr": -99.86377987458957
-    },
-    "REG": {
-      "name": "REPUBLIC GLASS",
-      "revenueGrowthTTM": -55.22408420568934,
-      "earningsGrowthTTM": -31.926910635881523,
-      "earningsGrowthQtr": -59.858812074001946,
-      "revenueGrowthQtr": -35.305035900942705
-    },
-    "WIN": {
-      "name": "WELLEX INDUS",
-      "revenueGrowthTTM": -41.74394853677873,
-      "earningsGrowthTTM": -108.01235455963496,
-      "earningsGrowthQtr": -313.51649214215405,
-      "revenueGrowthQtr": -48.889338138848
-    },
-    "ECP": {
-      "name": "EASYCALL",
-      "revenueGrowthTTM": 4.094834752135556,
-      "earningsGrowthTTM": -184.5206372788641,
-      "earningsGrowthQtr": 265.43705442930116,
-      "revenueGrowthQtr": 18.675049815003874
-    },
-    "GLOBA": {
-      "name": "GLO PREF ANV",
-      "revenueGrowthTTM": null,
-      "earningsGrowthTTM": null,
-      "earningsGrowthQtr": null
-    },
-    "ABSP": {
-      "name": "ABS HLDG PDR",
-      "revenueGrowthTTM": -41.542715521205324,
-      "earningsGrowthTTM": null,
+    "DDPR": {
+      "name": "DD PREF",
+      "revenueGrowthTTM": 204.8912550587031,
+      "earningsGrowthTTM": -108.9265588308028,
       "earningsGrowthQtr": null,
-      "revenueGrowthQtr": -51.2790460159456
-    },
-    "CTS": {
-      "name": "CTS GLOBAL",
-      "revenueGrowthTTM": 9.541463268968133,
-      "earningsGrowthTTM": 40.07764167911205,
-      "earningsGrowthQtr": null,
-      "revenueGrowthQtr": 36.64866108335279
-    },
-    "KPPI": {
-      "name": "KEPWEALTH",
-      "revenueGrowthTTM": 19.021292493524005,
-      "earningsGrowthTTM": 63.171491172738584,
-      "earningsGrowthQtr": 144.2958988914177,
-      "revenueGrowthQtr": 30.285869401803346
+      "revenueGrowthQtr": 248.9443859617472,
+      "valueTraded": 549900
     },
     "AP": {
       "name": "ABOITIZ POWER",
-      "revenueGrowthTTM": 20.53671788392679,
-      "earningsGrowthTTM": -14.381742961568522,
-      "earningsGrowthQtr": 30.60771225419547,
-      "revenueGrowthQtr": 45.43103932742596
-    },
-    "SMC2U": {
-      "name": "SMC PREF 2U",
-      "revenueGrowthTTM": 15.066102250287958,
-      "earningsGrowthTTM": -71.3831359094438,
-      "earningsGrowthQtr": -64.77567298105683,
-      "revenueGrowthQtr": 49.955218951339795
-    },
-    "LC": {
-      "name": "LEPANTO A",
-      "revenueGrowthTTM": 50.80135493064111,
-      "earningsGrowthTTM": 178.5272300774916,
-      "earningsGrowthQtr": 99.43163313547304,
-      "revenueGrowthQtr": 57.339050885148666
-    },
-    "PSB": {
-      "name": "PSBANK",
-      "revenueGrowthTTM": 3.886936763692942,
-      "earningsGrowthTTM": -45.348131273878735,
-      "earningsGrowthQtr": -63.607469599501485,
-      "revenueGrowthQtr": 0.04675839814083418
-    },
-    "BRN": {
-      "name": "A BROWN",
-      "revenueGrowthTTM": -3.3426496348477728,
-      "earningsGrowthTTM": 80.02829875500159,
-      "earningsGrowthQtr": -31.623062995415836,
-      "revenueGrowthQtr": 0.5454976638070049
-    },
-    "MYNLD": {
-      "name": "MAYNILAD",
-      "revenueGrowthTTM": 6.330782051745257,
-      "earningsGrowthTTM": 16.331020652758728,
-      "earningsGrowthQtr": 17.44164650773074,
-      "revenueGrowthQtr": 2.3694423027761946
+      "revenueGrowthTTM": 24.838895560583325,
+      "earningsGrowthTTM": -25.18108572752618,
+      "earningsGrowthQtr": -26.436572838210896,
+      "revenueGrowthQtr": 26.70353573748817,
+      "valueTraded": 535500
     },
     "ACR": {
       "name": "ALSONS CONS",
-      "revenueGrowthTTM": 47.50656487508089,
-      "earningsGrowthTTM": 53.25168623129485,
-      "earningsGrowthQtr": 101.50690874653792,
-      "revenueGrowthQtr": 108.43712369257854
+      "revenueGrowthTTM": 69.94816460766035,
+      "earningsGrowthTTM": 30.071941961617316,
+      "earningsGrowthQtr": -68.20156097075747,
+      "revenueGrowthQtr": 94.63911169881337,
+      "valueTraded": 519879.99999999994
     },
-    "UPSON": {
-      "name": "UPSON INTL CORP",
-      "revenueGrowthTTM": 7.061561973646602,
-      "earningsGrowthTTM": -7.844987338281769,
-      "earningsGrowthQtr": 47.433100522530914,
-      "revenueGrowthQtr": 11.446342088031187
+    "CREC": {
+      "name": "CITICORE RE",
+      "revenueGrowthTTM": 5.911718120832258,
+      "earningsGrowthTTM": 132.32288425814826,
+      "earningsGrowthQtr": 246.4201194705372,
+      "revenueGrowthQtr": 42.51192918053281,
+      "valueTraded": 507370
     },
-    "ORE": {
-      "name": "ORNTL PENINSULA",
-      "revenueGrowthTTM": null,
-      "earningsGrowthTTM": null,
-      "earningsGrowthQtr": -150.25970688224467,
-      "revenueGrowthQtr": 68.64568543392356
+    "DDMPR": {
+      "name": "DDMP RT",
+      "revenueGrowthTTM": 10.357569343042588,
+      "earningsGrowthTTM": 25.55909778645952,
+      "earningsGrowthQtr": 3.3783614441191356,
+      "revenueGrowthQtr": 2.9338253572394972,
+      "valueTraded": 462580
     },
-    "IDC": {
-      "name": "ITALPINAS",
-      "revenueGrowthTTM": 89.47318977132214,
-      "earningsGrowthTTM": -22.8214124554106,
-      "earningsGrowthQtr": 303.51100680843456,
-      "revenueGrowthQtr": 1299.1423062741494
+    "ACEN": {
+      "name": "ACEN CORP",
+      "revenueGrowthTTM": 38.77833889097969,
+      "earningsGrowthTTM": 75.5391109957885,
+      "earningsGrowthQtr": -159.29696464773775,
+      "revenueGrowthQtr": 65.33342967861515,
+      "valueTraded": 444960
+    },
+    "SBS": {
+      "name": "SBS Philippines Corp.",
+      "revenueGrowthTTM": 7.552707944855953,
+      "earningsGrowthTTM": 180.83801795399754,
+      "earningsGrowthQtr": 256.4471292762252,
+      "revenueGrowthQtr": 5.075436770981133,
+      "valueTraded": 405000
+    },
+    "TECH": {
+      "name": "CIRTEK HLDG",
+      "revenueGrowthTTM": 8.818902389012653,
+      "earningsGrowthTTM": -214.0323892262466,
+      "earningsGrowthQtr": -25.647992455174528,
+      "revenueGrowthQtr": 6.7915607129949,
+      "valueTraded": 399950
     },
     "LPZ": {
       "name": "LOPEZ HLDG",
       "revenueGrowthTTM": null,
       "earningsGrowthTTM": null,
-      "earningsGrowthQtr": 2.3323615160349855,
-      "revenueGrowthQtr": 84.67851542080503
+      "earningsGrowthQtr": -2.5808936825885977,
+      "revenueGrowthQtr": 73.41380686352753,
+      "valueTraded": 396480
     },
-    "DD": {
-      "name": "DOUBLEDRAGON",
-      "revenueGrowthTTM": 158.27437411045574,
-      "earningsGrowthTTM": -119.71698601139819,
-      "earningsGrowthQtr": -31.04649557264113,
-      "revenueGrowthQtr": 55.918062714982376
-    },
-    "TBGI": {
-      "name": "TRANSPACIFIC BR",
-      "revenueGrowthTTM": 5.53518379182712,
-      "earningsGrowthTTM": -37.78432445804278,
-      "earningsGrowthQtr": null,
-      "revenueGrowthQtr": 15.63303483631731
-    },
-    "LOTO": {
-      "name": "PACIFIC ONLINE",
-      "revenueGrowthTTM": -0.5939923718286657,
-      "earningsGrowthTTM": -1.6894907000827286,
-      "earningsGrowthQtr": -416.4978030162503,
-      "revenueGrowthQtr": 0
-    },
-    "LODE": {
-      "name": "LODESTAR",
+    "MRC": {
+      "name": "MRC ALLIED",
       "revenueGrowthTTM": null,
-      "earningsGrowthTTM": -4.079327596557935,
-      "earningsGrowthQtr": -42.214285714285715,
-      "revenueGrowthQtr": null
+      "earningsGrowthTTM": null,
+      "earningsGrowthQtr": -12.131513314555601,
+      "revenueGrowthQtr": 0,
+      "valueTraded": 361379.99999999994
     },
-    "SM": {
-      "name": "SM INVESTMENTS",
-      "revenueGrowthTTM": 3.754094511307906,
-      "earningsGrowthTTM": 10.357564042406988,
-      "earningsGrowthQtr": 8.141750409924004,
-      "revenueGrowthQtr": 7.214198061144403
-    },
-    "PX": {
-      "name": "PX MINING",
-      "revenueGrowthTTM": 7.801799658179888,
-      "earningsGrowthTTM": -45.28860574027976,
-      "earningsGrowthQtr": 129.55571297266602,
-      "revenueGrowthQtr": 30.826420816484795
-    },
-    "DDPR": {
-      "name": "DD PREF",
-      "revenueGrowthTTM": 158.27437411045574,
-      "earningsGrowthTTM": -119.71698601139819,
-      "earningsGrowthQtr": -31.04649557264113,
-      "revenueGrowthQtr": 55.918062714982376
-    },
-    "PBC": {
-      "name": "PBCOM",
-      "revenueGrowthTTM": 8.95984766249904,
-      "earningsGrowthTTM": 25.322464482936297,
-      "earningsGrowthQtr": 32.28469603127919,
-      "revenueGrowthQtr": 10.40853773465478
-    },
-    "FRUIT": {
-      "name": "FRUITAS HLDG",
-      "revenueGrowthTTM": 11.719294614518077,
-      "earningsGrowthTTM": -0.41302741830479206,
-      "earningsGrowthQtr": -9.180873166152047,
-      "revenueGrowthQtr": 20.339533615738407
+    "AXLM": {
+      "name": "AXELUM",
+      "revenueGrowthTTM": -8.4567995020511,
+      "earningsGrowthTTM": -21.720351376074216,
+      "earningsGrowthQtr": -64.77735422503879,
+      "revenueGrowthQtr": -36.11862970142175,
+      "valueTraded": 349250
     },
     "GTCAP": {
       "name": "GT CAPITAL",
-      "revenueGrowthTTM": -7.237158770542528,
-      "earningsGrowthTTM": -5.2716610818573475,
-      "earningsGrowthQtr": -19.144580909286795,
-      "revenueGrowthQtr": -17.159763313609467
+      "revenueGrowthTTM": -7.514049139755527,
+      "earningsGrowthTTM": -6.492447129909365,
+      "earningsGrowthQtr": -9.340514976353127,
+      "revenueGrowthQtr": -3.5658032322537094,
+      "valueTraded": 345388
+    },
+    "ROCK": {
+      "name": "ROCKWELL",
+      "revenueGrowthTTM": 19.62136684697721,
+      "earningsGrowthTTM": 34.20093389578709,
+      "earningsGrowthQtr": -10.705394190871369,
+      "revenueGrowthQtr": 7.178817825843745,
+      "valueTraded": 332400
+    },
+    "FB": {
+      "name": "SMC FOODANDBEV",
+      "revenueGrowthTTM": 3.1600373165974047,
+      "earningsGrowthTTM": -1.3634770417104802,
+      "earningsGrowthQtr": -23.092003921019465,
+      "revenueGrowthQtr": 2.567808023908534,
+      "valueTraded": 298520
+    },
+    "PSE": {
+      "name": "PHIL STOCK EXCH",
+      "revenueGrowthTTM": 27.14809348919738,
+      "earningsGrowthTTM": 4.268277807829361,
+      "earningsGrowthQtr": 9.356681769901325,
+      "revenueGrowthQtr": 5.769785219695361,
+      "valueTraded": 297920
+    },
+    "MARC": {
+      "name": "MARCVENTURES",
+      "revenueGrowthTTM": 46.15771939298113,
+      "earningsGrowthTTM": 57.2426068620349,
+      "earningsGrowthQtr": 6.6273929232114295,
+      "revenueGrowthQtr": 28.24417447813181,
+      "valueTraded": 293940
+    },
+    "BLOOM": {
+      "name": "BLOOMBERRY",
+      "revenueGrowthTTM": -0.997668206220312,
+      "earningsGrowthTTM": -408.67598022554984,
+      "earningsGrowthQtr": 72.40983039828457,
+      "revenueGrowthQtr": 8.475311755844606,
+      "valueTraded": 272240
     },
     "APL": {
       "name": "APOLLO GLOBAL",
       "revenueGrowthTTM": null,
-      "earningsGrowthTTM": 4.227853283764675,
-      "earningsGrowthQtr": -18.74410963168705,
-      "revenueGrowthQtr": null
+      "earningsGrowthTTM": 3.175157215373644,
+      "earningsGrowthQtr": -0.012128756803795002,
+      "revenueGrowthQtr": null,
+      "valueTraded": 270000
     },
-    "NOW": {
-      "name": "NOW CORP",
-      "revenueGrowthTTM": -4.529117628026154,
-      "earningsGrowthTTM": null,
-      "earningsGrowthQtr": null,
-      "revenueGrowthQtr": -2.4992742210226
-    },
-    "MA": {
-      "name": "MANILA MINING A",
-      "revenueGrowthTTM": null,
-      "earningsGrowthTTM": -24.1265776242183,
-      "earningsGrowthQtr": 22.293064010268054,
-      "revenueGrowthQtr": null
-    },
-    "SPC": {
-      "name": "SPC POWER",
-      "revenueGrowthTTM": 28.70487712988819,
-      "earningsGrowthTTM": 25.261576981692258,
-      "earningsGrowthQtr": -38.97816641443587,
-      "revenueGrowthQtr": 18.79779454859595
-    },
-    "TOP": {
-      "name": "TOP LINE",
-      "revenueGrowthTTM": 59.908705050621755,
-      "earningsGrowthTTM": 45.04689083352854,
-      "earningsGrowthQtr": 58.798918170350674,
-      "revenueGrowthQtr": 113.6166235180443
-    },
-    "AUB": {
-      "name": "ASIA UNITED",
-      "revenueGrowthTTM": 5.913896161061424,
-      "earningsGrowthTTM": 4.722654580365698,
-      "earningsGrowthQtr": 1.66574372933449,
-      "revenueGrowthQtr": 2.781434720043075
-    },
-    "TECH": {
-      "name": "CIRTEK HLDG",
-      "revenueGrowthTTM": -3.261079546707445,
-      "earningsGrowthTTM": -152.71781324473997,
-      "earningsGrowthQtr": -2638.187110324997,
-      "revenueGrowthQtr": -7.316339875559009
-    },
-    "TOPA2": {
-      "name": "TOP PREF A2",
-      "revenueGrowthTTM": null,
-      "earningsGrowthTTM": null,
-      "earningsGrowthQtr": null
-    },
-    "DNL": {
-      "name": "DNL INDUS",
-      "revenueGrowthTTM": 14.99750186421763,
-      "earningsGrowthTTM": 11.356503890301791,
-      "earningsGrowthQtr": 9.963602591441907,
-      "revenueGrowthQtr": 13.00005957284777
-    },
-    "MAC": {
-      "name": "MACROASIA",
-      "revenueGrowthTTM": 9.832389242124396,
-      "earningsGrowthTTM": 8.991628784819726,
-      "earningsGrowthQtr": -12.36523075138243,
-      "revenueGrowthQtr": 7.258976227542678
-    },
-    "FMETF": {
-      "name": "ATR FAMI ETF",
-      "revenueGrowthTTM": null,
-      "earningsGrowthTTM": null,
-      "earningsGrowthQtr": null,
-      "revenueGrowthQtr": null
-    },
-    "CREC": {
-      "name": "CITICORE RE",
-      "revenueGrowthTTM": -5.338009532668509,
-      "earningsGrowthTTM": 67.9350767163327,
-      "earningsGrowthQtr": 147.14676991029435,
-      "revenueGrowthQtr": 28.991669968327194
-    },
-    "SGP": {
-      "name": "SYNERGY GRID",
-      "revenueGrowthTTM": 80.28603843269092,
-      "earningsGrowthTTM": 163.21239866751685,
-      "earningsGrowthQtr": -31.31466131764531,
-      "revenueGrowthQtr": -14.664164716128743
-    },
-    "EW": {
-      "name": "EAST WEST BANK",
-      "revenueGrowthTTM": 18.057981617144026,
-      "earningsGrowthTTM": 3.0406075908140204,
-      "earningsGrowthQtr": -32.028664635776124,
-      "revenueGrowthQtr": 21.443913470218448
-    },
-    "AT": {
-      "name": "ATLAS MINING",
-      "revenueGrowthTTM": 56.40096297938221,
-      "earningsGrowthTTM": null,
-      "earningsGrowthQtr": null,
-      "revenueGrowthQtr": 122.73462693442437
-    },
-    "MREIT": {
-      "name": "MREIT RT",
-      "revenueGrowthTTM": 23.164789943207435,
-      "earningsGrowthTTM": 12.762534863550687,
-      "earningsGrowthQtr": 29.398553536841288,
-      "revenueGrowthQtr": 24.154211726303465
-    },
-    "ACPB3": {
-      "name": "AC PREF B3R",
-      "revenueGrowthTTM": null,
-      "earningsGrowthTTM": null,
-      "earningsGrowthQtr": null
-    },
-    "CNPF": {
-      "name": "CENTURY FOOD",
-      "revenueGrowthTTM": 15.41790382498325,
-      "earningsGrowthTTM": 10.703493642821032,
-      "earningsGrowthQtr": 2.644663285256997,
-      "revenueGrowthQtr": 15.500332911699372
-    },
-    "TUGS": {
-      "name": "HARBOR STAR",
-      "revenueGrowthTTM": -1.4142183393303243,
-      "earningsGrowthTTM": null,
-      "earningsGrowthQtr": null,
-      "revenueGrowthQtr": 20.88456125377558
-    },
-    "KEEPR": {
-      "name": "KEEPERS HLDG",
-      "revenueGrowthTTM": 2.6757542963617147,
-      "earningsGrowthTTM": -1.4007509091785524,
-      "earningsGrowthQtr": -0.5369585730342025,
-      "revenueGrowthQtr": -1.3307530878737173
-    },
-    "CLI": {
-      "name": "CEB LANDMASTERS",
-      "revenueGrowthTTM": -4.9345074839872165,
-      "earningsGrowthTTM": -1.5193295114259868,
-      "earningsGrowthQtr": -1.144371883858599,
-      "revenueGrowthQtr": -3.1480002211619738
-    },
-    "GMA7": {
-      "name": "GMA NETWORK",
-      "revenueGrowthTTM": -26.435312612682555,
-      "earningsGrowthTTM": -90.58518219799988,
-      "earningsGrowthQtr": -101.0745306044593,
-      "revenueGrowthQtr": -40.004776078124465
-    },
-    "SSI": {
-      "name": "SSI GROUP",
-      "revenueGrowthTTM": 7.71529093625111,
-      "earningsGrowthTTM": -49.0748708515014,
-      "earningsGrowthQtr": 44.37042232301408,
-      "revenueGrowthQtr": 13.330364508753705
-    },
-    "LPC": {
-      "name": "LFM PROP",
-      "revenueGrowthTTM": -7.187682725812324,
-      "earningsGrowthTTM": -75.02086673925994,
-      "earningsGrowthQtr": null,
-      "revenueGrowthQtr": 8.620026664291121
-    },
-    "BKR": {
-      "name": "BRIGHT KINDLE",
-      "revenueGrowthTTM": 23.32077847345312,
-      "earningsGrowthTTM": 286.8118527388254,
-      "earningsGrowthQtr": 150.866743691852,
-      "revenueGrowthQtr": 26.139471285323612
-    },
-    "SMC": {
-      "name": "SAN MIGUEL CORP",
-      "revenueGrowthTTM": 15.066102250287958,
-      "earningsGrowthTTM": -71.3831359094438,
-      "earningsGrowthQtr": -64.77567298105683,
-      "revenueGrowthQtr": 49.955218951339795
-    },
-    "TEL": {
-      "name": "PLDT",
-      "revenueGrowthTTM": 0.9121485760245678,
-      "earningsGrowthTTM": -15.797196465923635,
-      "earningsGrowthQtr": -13.975930971843779,
-      "revenueGrowthQtr": 2.09927877539005
-    },
-    "CNVRG": {
-      "name": "CONVERGE",
-      "revenueGrowthTTM": 5.980304123931492,
-      "earningsGrowthTTM": -0.4215081496702719,
-      "earningsGrowthQtr": -15.834759096374759,
-      "revenueGrowthQtr": 2.4469143184671855
-    },
-    "C": {
-      "name": "CHELSEA",
-      "revenueGrowthTTM": 10.081791599535075,
-      "earningsGrowthTTM": -135.62163275429367,
-      "earningsGrowthQtr": -34.776530299663996,
-      "revenueGrowthQtr": 15.475658143131025
-    },
-    "MER": {
-      "name": "MERALCO",
-      "revenueGrowthTTM": 12.071013837993409,
-      "earningsGrowthTTM": 14.320022102735214,
-      "earningsGrowthQtr": 17.25942215818609,
-      "revenueGrowthQtr": 24.65266089298283
-    },
-    "PERC": {
-      "name": "PETROENERGY",
-      "revenueGrowthTTM": 4.814264198473614,
-      "earningsGrowthTTM": -10.486471735487955,
-      "earningsGrowthQtr": 74.56395097247388,
-      "revenueGrowthQtr": 26.392574339659003
+    "SHLPH": {
+      "name": "SHELL PILIPINAS",
+      "revenueGrowthTTM": 27.017031355409713,
+      "earningsGrowthTTM": -108.11948498595369,
+      "earningsGrowthQtr": 421.2358161611214,
+      "revenueGrowthQtr": 49.225182413866946,
+      "valueTraded": 250283
     },
     "RFM": {
       "name": "RFM CORP",
-      "revenueGrowthTTM": 4.925544205121443,
-      "earningsGrowthTTM": 7.014617234331588,
-      "earningsGrowthQtr": 1.079913606911447,
-      "revenueGrowthQtr": 4.921147634429033
+      "revenueGrowthTTM": 8.928765728440423,
+      "earningsGrowthTTM": 11.429822893073062,
+      "earningsGrowthQtr": 17.708333333333336,
+      "revenueGrowthQtr": 16.773719948614424,
+      "valueTraded": 236953.99999999997
     },
-    "EURO": {
-      "name": "EUROMED",
-      "revenueGrowthTTM": 5.923033507431611,
-      "earningsGrowthTTM": 32.2259410324951,
-      "earningsGrowthQtr": 25.366983046419566,
-      "revenueGrowthQtr": 5.169757817870325
+    "X": {
+      "name": "XURPAS",
+      "revenueGrowthTTM": -10.955920106592213,
+      "earningsGrowthTTM": -129.21689767800672,
+      "earningsGrowthQtr": 76.22075799636474,
+      "revenueGrowthQtr": -7.791842895576708,
+      "valueTraded": 232800
     },
-    "CEU": {
-      "name": "CENTRO ESCOLAR",
-      "revenueGrowthTTM": -3.502851414672819,
-      "earningsGrowthTTM": -0.8233932941178385,
-      "earningsGrowthQtr": -22.074730012812633,
-      "revenueGrowthQtr": -4.49403770993165
+    "C": {
+      "name": "CHELSEA",
+      "revenueGrowthTTM": 10.866738506429693,
+      "earningsGrowthTTM": -160.56982144471294,
+      "earningsGrowthQtr": -306.6710091540005,
+      "revenueGrowthQtr": 11.29017608063309,
+      "valueTraded": 231420
     },
-    "ICT": {
-      "name": "INTL CONTAINER",
-      "revenueGrowthTTM": 24.912485567208087,
-      "earningsGrowthTTM": 30.6997763130942,
-      "earningsGrowthQtr": 32.86998604966581,
-      "revenueGrowthQtr": 32.42056797227434
+    "CPM": {
+      "name": "Century Peak Holdings Corporation",
+      "revenueGrowthTTM": -23.3153083272171,
+      "earningsGrowthTTM": -581.420697142857,
+      "earningsGrowthQtr": 48.487127942135125,
+      "revenueGrowthQtr": 30.56428803982977,
+      "valueTraded": 212400
     },
-    "FILRT": {
-      "name": "FILINVEST RT",
-      "revenueGrowthTTM": 27.456566572515502,
-      "earningsGrowthTTM": -10.470254950142156,
-      "earningsGrowthQtr": 24.675630182200045,
-      "revenueGrowthQtr": 19.842324198519126
+    "OV": {
+      "name": "PHILODRILL",
+      "revenueGrowthTTM": 24.350756020825163,
+      "earningsGrowthTTM": null,
+      "earningsGrowthQtr": null,
+      "revenueGrowthQtr": 68.57294836625982,
+      "valueTraded": 203840
     },
-    "PBB": {
-      "name": "PB BANK",
-      "revenueGrowthTTM": -3.36136127690876,
-      "earningsGrowthTTM": -19.289872152875805,
-      "earningsGrowthQtr": -13.162925334531591,
-      "revenueGrowthQtr": -11.476221499383673
+    "CEI": {
+      "name": "CROWN EQUITIES",
+      "revenueGrowthTTM": 1.1082578115342432,
+      "earningsGrowthTTM": -46.799009968221675,
+      "earningsGrowthQtr": -30.85708501196129,
+      "revenueGrowthQtr": -9.377645480492845,
+      "valueTraded": 179820
     },
-    "CHP": {
-      "name": "CONCREAT HLDG",
-      "revenueGrowthTTM": 11.14600464358543,
-      "earningsGrowthTTM": 89.63539884259704,
-      "earningsGrowthQtr": 85.99005572414367,
-      "revenueGrowthQtr": 16.465589135468157
+    "COL": {
+      "name": "COL FINANCIAL",
+      "revenueGrowthTTM": -2.630305993732744,
+      "earningsGrowthTTM": -2.537386974704081,
+      "earningsGrowthQtr": -18.114359687122146,
+      "revenueGrowthQtr": -11.40122375396377,
+      "valueTraded": 168150
+    },
+    "AB": {
+      "name": "ATOK",
+      "revenueGrowthTTM": null,
+      "earningsGrowthTTM": -1572.9373996505112,
+      "earningsGrowthQtr": 86.27368410148036,
+      "revenueGrowthQtr": null,
+      "valueTraded": 162360
+    },
+    "CEB": {
+      "name": "CEBU AIR",
+      "revenueGrowthTTM": 8.960736129735439,
+      "earningsGrowthTTM": -187.11386060548438,
+      "earningsGrowthQtr": -1527.4899145655115,
+      "revenueGrowthQtr": 13.98723747847274,
+      "valueTraded": 161676
+    },
+    "TBGI": {
+      "name": "TRANSPACIFIC BR",
+      "revenueGrowthTTM": 3.7923793499280274,
+      "earningsGrowthTTM": -0.24368959979205154,
+      "earningsGrowthQtr": -45.53793876879478,
+      "revenueGrowthQtr": -4.149270105623859,
+      "valueTraded": 142800
+    },
+    "PCOR": {
+      "name": "PETRON",
+      "revenueGrowthTTM": 42.01057727786039,
+      "earningsGrowthTTM": 14.26126640045636,
+      "earningsGrowthQtr": -85.86133817741447,
+      "revenueGrowthQtr": 54.59245581640728,
+      "valueTraded": 141240
+    },
+    "NRCP": {
+      "name": "NTL REINSURANCE",
+      "revenueGrowthTTM": -9.757237573010364,
+      "earningsGrowthTTM": 12.70920225964838,
+      "earningsGrowthQtr": -7.240753713782759,
+      "revenueGrowthQtr": 31.65304656513185,
+      "valueTraded": 134000
+    },
+    "KEEPR": {
+      "name": "KEEPERS HLDG",
+      "revenueGrowthTTM": -0.09401754951372392,
+      "earningsGrowthTTM": -11.101524968887453,
+      "earningsGrowthQtr": -37.79000585676556,
+      "revenueGrowthQtr": -4.246776495244311,
+      "valueTraded": 127200
+    },
+    "PHES": {
+      "name": "PHIL ESTATES",
+      "revenueGrowthTTM": -44.51189589832974,
+      "earningsGrowthTTM": 398.9031853588775,
+      "earningsGrowthQtr": 36731.06697714852,
+      "revenueGrowthQtr": 19.817535350011042,
+      "valueTraded": 120000
+    },
+    "BEL": {
+      "name": "BELLE CORP",
+      "revenueGrowthTTM": 1.1309075204715007,
+      "earningsGrowthTTM": 9.10685587639045,
+      "earningsGrowthQtr": 18.958177137184002,
+      "revenueGrowthQtr": 12.87424172086242,
+      "valueTraded": 111100.00000000001
+    },
+    "PHR": {
+      "name": "PH RESORTS GRP",
+      "revenueGrowthTTM": -31.516185596958785,
+      "earningsGrowthTTM": null,
+      "earningsGrowthQtr": null,
+      "revenueGrowthQtr": -49.80446566733236,
+      "valueTraded": 108000
+    },
+    "LOTO": {
+      "name": "PACIFIC ONLINE",
+      "revenueGrowthTTM": 43.16839585758567,
+      "earningsGrowthTTM": 333.0973684284222,
+      "earningsGrowthQtr": null,
+      "revenueGrowthQtr": 173.99577116239584,
+      "valueTraded": 106750
+    },
+    "FCG": {
+      "name": "FIGARO GROUP",
+      "revenueGrowthTTM": 9.205782037814004,
+      "earningsGrowthTTM": 15.954102928165781,
+      "earningsGrowthQtr": 69.1338114683173,
+      "revenueGrowthQtr": 6.7885955232099215,
+      "valueTraded": 105070
+    },
+    "LODE": {
+      "name": "LODESTAR",
+      "revenueGrowthTTM": null,
+      "earningsGrowthTTM": 18.855595239894882,
+      "earningsGrowthQtr": 94.92105628485426,
+      "revenueGrowthQtr": null,
+      "valueTraded": 103500
+    },
+    "DNL": {
+      "name": "DNL INDUS",
+      "revenueGrowthTTM": 2.3888628424914913,
+      "earningsGrowthTTM": 15.866887441162653,
+      "earningsGrowthQtr": 32.494504605960714,
+      "revenueGrowthQtr": -12.346687773842618,
+      "valueTraded": 98890
     },
     "APO": {
       "name": "ANGLO PHIL HLDG",
       "revenueGrowthTTM": null,
-      "earningsGrowthTTM": null,
-      "earningsGrowthQtr": null,
-      "revenueGrowthQtr": null
+      "earningsGrowthTTM": -216.53687900067388,
+      "earningsGrowthQtr": -981.3931055002345,
+      "revenueGrowthQtr": null,
+      "valueTraded": 96250
     },
-    "RCR": {
-      "name": "RL COMM RT",
-      "revenueGrowthTTM": 35.152974541657066,
-      "earningsGrowthTTM": 68.79119632580111,
-      "earningsGrowthQtr": 46.609043879199,
-      "revenueGrowthQtr": 50.23730156910482
-    },
-    "CBC": {
-      "name": "CHINABANK",
-      "revenueGrowthTTM": -0.663003194960193,
-      "earningsGrowthTTM": 11.53960684962019,
-      "earningsGrowthQtr": 17.989778257804346,
-      "revenueGrowthQtr": -8.780889099658019
-    },
-    "APVI": {
-      "name": "ALTUS PROP",
-      "revenueGrowthTTM": -12.91075620931837,
-      "earningsGrowthTTM": -18.07789522367983,
-      "earningsGrowthQtr": -24.767916283597657,
-      "revenueGrowthQtr": -11.022372682172955
-    },
-    "MAXS": {
-      "name": "MAXS GROUP",
-      "revenueGrowthTTM": -0.520800960149793,
-      "earningsGrowthTTM": -14.85925525643545,
-      "earningsGrowthQtr": -24.894101346001584,
-      "revenueGrowthQtr": 3.075125421466058
-    },
-    "ANS": {
-      "name": "ANSCOR",
-      "revenueGrowthTTM": 16.767235432233548,
-      "earningsGrowthTTM": 378.2009335452541,
-      "earningsGrowthQtr": 183.98375677609792,
-      "revenueGrowthQtr": 21.244744316420057
-    },
-    "RCI": {
-      "name": "ROXAS AND CO",
+    "MAB": {
+      "name": "MANILA MINING B",
       "revenueGrowthTTM": null,
-      "earningsGrowthTTM": null,
-      "earningsGrowthQtr": -198.00824964448802,
-      "revenueGrowthQtr": 0.5455220387675721
+      "earningsGrowthTTM": -30.89075587251719,
+      "earningsGrowthQtr": -1.3832601209092426,
+      "revenueGrowthQtr": null,
+      "valueTraded": 96000
     },
-    "JGS": {
-      "name": "JG SUMMIT",
-      "revenueGrowthTTM": null,
-      "earningsGrowthTTM": null,
-      "earningsGrowthQtr": 26.36775232179894,
-      "revenueGrowthQtr": 2.764551526030239
-    },
-    "SMPH": {
-      "name": "SM PRIME HLDG",
-      "revenueGrowthTTM": 0.6791395237390756,
-      "earningsGrowthTTM": 1.8948768503824591,
-      "earningsGrowthQtr": 0.5949257860096557,
-      "revenueGrowthQtr": 8.818186767012456
-    },
-    "CEB": {
-      "name": "CEBU AIR",
-      "revenueGrowthTTM": 7.152671011612953,
-      "earningsGrowthTTM": -123.90819376385869,
-      "earningsGrowthQtr": -164.55425458852818,
-      "revenueGrowthQtr": 7.074164210846602
-    },
-    "URC": {
-      "name": "UNIV ROBINA",
-      "revenueGrowthTTM": 2.66793617577356,
-      "earningsGrowthTTM": -4.486209575987671,
-      "earningsGrowthQtr": 32.578553471945256,
-      "revenueGrowthQtr": 2.0820227157144275
-    },
-    "OM": {
-      "name": "OMICO CORP",
-      "revenueGrowthTTM": 7.725077150711693,
-      "earningsGrowthTTM": null,
-      "earningsGrowthQtr": -59.65154149731593,
-      "revenueGrowthQtr": 8.90025269798738
-    },
-    "BPI": {
-      "name": "BANK PH ISLANDS",
-      "revenueGrowthTTM": 12.462889583504104,
-      "earningsGrowthTTM": 3.177018476386949,
-      "earningsGrowthQtr": -2.4983401703056054,
-      "revenueGrowthQtr": 10.746194178199982
-    },
-    "MBT": {
-      "name": "METROBANK",
-      "revenueGrowthTTM": 3.318593309916339,
-      "earningsGrowthTTM": 0.7856159390945169,
-      "earningsGrowthQtr": -2.4121240974371183,
-      "revenueGrowthQtr": 5.203930292918057
-    },
-    "RCB": {
-      "name": "RCBC",
-      "revenueGrowthTTM": 4.211517165005537,
-      "earningsGrowthTTM": -10.520253407563832,
-      "earningsGrowthQtr": -51.95205479452055,
-      "revenueGrowthQtr": 6.397884996695308
-    },
-    "FERRO": {
-      "name": "FERRONOUX HLDG",
-      "revenueGrowthTTM": -78.28495682248918,
-      "earningsGrowthTTM": -1442.5518078844866,
-      "earningsGrowthQtr": -604.112138661083,
-      "revenueGrowthQtr": -65.42239392976323
-    },
-    "MFC": {
-      "name": "MANULIFE",
-      "revenueGrowthTTM": 23.65383307047521,
-      "earningsGrowthTTM": 19.12983483901707,
-      "earningsGrowthQtr": 23.271683180917435,
-      "revenueGrowthQtr": 33.98407334216809
-    },
-    "NRCP": {
-      "name": "NTL REINSURANCE",
-      "revenueGrowthTTM": -15.007762872606905,
-      "earningsGrowthTTM": 78.39015480065716,
-      "earningsGrowthQtr": 41.45158332121151,
-      "revenueGrowthQtr": -15.148288435545219
+    "CTS": {
+      "name": "CTS GLOBAL",
+      "revenueGrowthTTM": -45.283088674381744,
+      "earningsGrowthTTM": -140.7795914324782,
+      "earningsGrowthQtr": -113.16073717234933,
+      "revenueGrowthQtr": -79.11674878711608,
+      "valueTraded": 93000
     },
     "SLF": {
       "name": "SUN LIFE",
-      "revenueGrowthTTM": 3.904226935864679,
-      "earningsGrowthTTM": 6.887694117329694,
-      "earningsGrowthQtr": 46.467442013722234,
-      "revenueGrowthQtr": 58.79377904564127
-    },
-    "V": {
-      "name": "VANTAGE",
-      "revenueGrowthTTM": -55.01359051109292,
-      "earningsGrowthTTM": -95.3585888430155,
-      "earningsGrowthQtr": -46.93895689459489,
-      "revenueGrowthQtr": -31.31711273372825
-    },
-    "ACEN": {
-      "name": "ACEN CORP",
-      "revenueGrowthTTM": 17.65057635833901,
-      "earningsGrowthTTM": 80.55053701437454,
-      "earningsGrowthQtr": null,
-      "revenueGrowthQtr": 52.09571162148331
+      "revenueGrowthTTM": 3.192911698190489,
+      "earningsGrowthTTM": 5.266547637483505,
+      "earningsGrowthQtr": -24.09396436581762,
+      "revenueGrowthQtr": -23.783094782897553,
+      "valueTraded": 89400
     },
     "FGEN": {
       "name": "FIRST GEN",
       "revenueGrowthTTM": null,
       "earningsGrowthTTM": null,
-      "earningsGrowthQtr": 0.33912531574866583,
-      "revenueGrowthQtr": -23.66810561654606
+      "earningsGrowthQtr": -10.985885134310712,
+      "revenueGrowthQtr": -23.669296553518652,
+      "valueTraded": 86950
     },
-    "FPH": {
-      "name": "FIRST PHIL HLDG",
-      "revenueGrowthTTM": null,
-      "earningsGrowthTTM": null,
-      "earningsGrowthQtr": -4.6764765168312845,
-      "revenueGrowthQtr": 84.67851542080503
-    },
-    "SCC": {
-      "name": "SEMIRARA MINING",
-      "revenueGrowthTTM": -8.358837533178612,
-      "earningsGrowthTTM": -14.50237957410708,
-      "earningsGrowthQtr": 16.858338605858652,
-      "revenueGrowthQtr": 25.454061513293862
-    },
-    "AXLM": {
-      "name": "AXELUM",
-      "revenueGrowthTTM": 16.697182526629785,
-      "earningsGrowthTTM": 48.60723975571569,
-      "earningsGrowthQtr": 75.59518060652888,
-      "revenueGrowthQtr": -11.843669785685208
-    },
-    "JFC": {
-      "name": "JOLLIBEE",
-      "revenueGrowthTTM": 10.523048283121474,
-      "earningsGrowthTTM": -1.4863939544171556,
-      "earningsGrowthQtr": 5.7242144380086994,
-      "revenueGrowthQtr": 10.669302344808933
-    },
-    "MONDE": {
-      "name": "MONDE NISSIN",
-      "revenueGrowthTTM": 5.779453125523663,
-      "earningsGrowthTTM": 1207.7040566322967,
-      "earningsGrowthQtr": 27.570070610234115,
-      "revenueGrowthQtr": 4.581744107115406
-    },
-    "SFI": {
-      "name": "SWIFT FOODS",
-      "revenueGrowthTTM": -37.466347968297896,
-      "earningsGrowthTTM": -118.4182899801703,
-      "earningsGrowthQtr": -161.74496644295303,
-      "revenueGrowthQtr": -52.36227336122734
-    },
-    "VITA": {
-      "name": "VITARICH",
-      "revenueGrowthTTM": -3.6088643648294743,
-      "earningsGrowthTTM": -198.7333610629622,
-      "earningsGrowthQtr": -4741.4570501253675,
-      "revenueGrowthQtr": -8.437606235187953
+    "DD": {
+      "name": "DOUBLEDRAGON",
+      "revenueGrowthTTM": 204.8912550587031,
+      "earningsGrowthTTM": -108.9265588308028,
+      "earningsGrowthQtr": null,
+      "revenueGrowthQtr": 248.9443859617472,
+      "valueTraded": 82152
     },
     "ATN": {
       "name": "ATN HLDG A",
       "revenueGrowthTTM": 84.75368493103718,
       "earningsGrowthTTM": -53.151591812218754,
       "earningsGrowthQtr": 273.85358695440914,
-      "revenueGrowthQtr": 296.2787229052212
+      "revenueGrowthQtr": 296.2787229052212,
+      "valueTraded": 81900
     },
-    "EEI": {
-      "name": "EEI CORP",
-      "revenueGrowthTTM": 17.72200676172714,
+    "FPI": {
+      "name": "Forum Pacific Inc.",
+      "revenueGrowthTTM": null,
       "earningsGrowthTTM": null,
-      "earningsGrowthQtr": 192.15172866957911,
-      "revenueGrowthQtr": 0.5152326920300476
+      "earningsGrowthQtr": 9.557788017470532,
+      "revenueGrowthQtr": null,
+      "valueTraded": 81000
+    },
+    "AUB": {
+      "name": "ASIA UNITED",
+      "revenueGrowthTTM": 1.181855108211031,
+      "earningsGrowthTTM": 5.300160601178151,
+      "earningsGrowthQtr": -1.2965523364074996,
+      "revenueGrowthQtr": -6.136712600799316,
+      "valueTraded": 80180
+    },
+    "FLI": {
+      "name": "FILINVEST LAND",
+      "revenueGrowthTTM": -3.4647549075726722,
+      "earningsGrowthTTM": -6.355673600157459,
+      "earningsGrowthQtr": -17.896805961851562,
+      "revenueGrowthQtr": -12.243153384646886,
+      "valueTraded": 79350
+    },
+    "APVI": {
+      "name": "ALTUS PROP",
+      "revenueGrowthTTM": -12.281179954427369,
+      "earningsGrowthTTM": -14.984313569248828,
+      "earningsGrowthQtr": 6.331487837076956,
+      "revenueGrowthQtr": -2.3182891863737742,
+      "valueTraded": 77976
+    },
+    "NI": {
+      "name": "NIHAO",
+      "revenueGrowthTTM": null,
+      "earningsGrowthTTM": 4.061030649293499,
+      "earningsGrowthQtr": -512.3469894369211,
+      "revenueGrowthQtr": null,
+      "valueTraded": 77550
+    },
+    "NOW": {
+      "name": "NOW CORP",
+      "revenueGrowthTTM": 9.439967180231914,
+      "earningsGrowthTTM": null,
+      "earningsGrowthQtr": -92.78816027548542,
+      "revenueGrowthQtr": 36.64587683273115,
+      "valueTraded": 75900
+    },
+    "AETF": {
+      "name": "ATR FAMI Philippine Equity Exchange Traded Fund Inc Exchange Traded Fund",
+      "revenueGrowthTTM": null,
+      "earningsGrowthTTM": null,
+      "earningsGrowthQtr": null,
+      "revenueGrowthQtr": null,
+      "valueTraded": 74920
+    },
+    "SMC2R": {
+      "name": "SMC PREF 2R",
+      "revenueGrowthTTM": 25.06218993299829,
+      "earningsGrowthTTM": -66.32188498402556,
+      "earningsGrowthQtr": -171.5759312320917,
+      "revenueGrowthQtr": 34.43260376387049,
+      "valueTraded": 74550
     },
     "PHN": {
       "name": "PHINMA",
-      "revenueGrowthTTM": -10.898937458137981,
+      "revenueGrowthTTM": -5.925429476816689,
       "earningsGrowthTTM": null,
-      "earningsGrowthQtr": 40.07485305562303,
-      "revenueGrowthQtr": -2.94737595242389
+      "earningsGrowthQtr": 19.898241437695933,
+      "revenueGrowthQtr": 2.6784112374464857,
+      "valueTraded": 74412
     },
-    "ABG": {
-      "name": "ASIABEST GROUP",
-      "revenueGrowthTTM": null,
-      "earningsGrowthTTM": -115.48303541364633,
-      "earningsGrowthQtr": -245.70458299561912,
-      "revenueGrowthQtr": null
+    "PHA": {
+      "name": "PRMIERE HORIZON",
+      "revenueGrowthTTM": 10.179416243905514,
+      "earningsGrowthTTM": -82.96360817526379,
+      "earningsGrowthQtr": 37.10700027536305,
+      "revenueGrowthQtr": 45.144563704424016,
+      "valueTraded": 73960
     },
-    "DMC": {
-      "name": "DMCI HLDG",
-      "revenueGrowthTTM": 5.567803274172359,
-      "earningsGrowthTTM": 2.25439190447652,
-      "earningsGrowthQtr": 62.03662140448948,
-      "revenueGrowthQtr": 22.21156828672457
-    },
-    "PA": {
-      "name": "PACIFICA HLDG",
-      "revenueGrowthTTM": null,
-      "earningsGrowthTTM": 97.66963691645677,
-      "earningsGrowthQtr": -25.79537301376255,
-      "revenueGrowthQtr": null
-    },
-    "PRIM": {
-      "name": "PRIME MEDIA",
-      "revenueGrowthTTM": 410.27329340526524,
+    "ABSP": {
+      "name": "ABS HLDG PDR",
+      "revenueGrowthTTM": -64.52368826928745,
       "earningsGrowthTTM": null,
-      "earningsGrowthQtr": -134.39227928982004,
-      "revenueGrowthQtr": -84.9139655862345
+      "earningsGrowthQtr": null,
+      "revenueGrowthQtr": -69.57202003651813,
+      "valueTraded": 72000
     },
-    "ZHI": {
-      "name": "ZEUS HLDG",
+    "SUN": {
+      "name": "Suntrust Resort Holdings, Inc.",
       "revenueGrowthTTM": null,
-      "earningsGrowthTTM": -3.8957945125860296,
-      "earningsGrowthQtr": -19.6934424622623,
-      "revenueGrowthQtr": null
+      "earningsGrowthTTM": 89.49097761776642,
+      "earningsGrowthQtr": 99.40323743459597,
+      "revenueGrowthQtr": null,
+      "valueTraded": 69350
     },
-    "CEI": {
-      "name": "CROWN EQUITIES",
-      "revenueGrowthTTM": 17.336085042196757,
-      "earningsGrowthTTM": 1.5449951859728475,
-      "earningsGrowthQtr": 17.221853482729323,
-      "revenueGrowthQtr": 3.821770463195031
+    "DELM": {
+      "name": "DEL MONTE",
+      "revenueGrowthTTM": -46.018416829965844,
+      "earningsGrowthTTM": null,
+      "earningsGrowthQtr": 211.63377280544574,
+      "revenueGrowthQtr": 16.07085430568367,
+      "valueTraded": 60900
     },
-    "ABS": {
-      "name": "ABS CBN",
-      "revenueGrowthTTM": -18.846998798845995,
-      "earningsGrowthTTM": -71.63077753959315,
-      "earningsGrowthQtr": -209.65165681310677,
-      "revenueGrowthQtr": -12.29350046955742
-    },
-    "GLO": {
-      "name": "GLOBE TELECOM",
-      "revenueGrowthTTM": 3.0802915439558247,
-      "earningsGrowthTTM": -3.085065120209741,
-      "earningsGrowthQtr": -6.0965344282005205,
-      "revenueGrowthQtr": 8.01600468479174
-    },
-    "LSC": {
-      "name": "LORENZO SHIPPNG",
-      "revenueGrowthTTM": -25.21819922626578,
-      "earningsGrowthTTM": 34.33380877998828,
-      "earningsGrowthQtr": 43.68324442653708,
-      "revenueGrowthQtr": -8.678663472278577
-    },
-    "BHI": {
-      "name": "BOULEVARD HLDG",
-      "revenueGrowthTTM": 35.781754697217615,
-      "earningsGrowthTTM": 74.80868065554655,
-      "earningsGrowthQtr": 68.53058306828827,
-      "revenueGrowthQtr": 119.47285359504795
-    },
-    "FEU": {
-      "name": "FAR EASTERN U",
-      "revenueGrowthTTM": 3.826955512085305,
-      "earningsGrowthTTM": -6.423268727193822,
-      "earningsGrowthQtr": -13.299375149234221,
-      "revenueGrowthQtr": -0.3417605519270675
-    },
-    "IPO": {
-      "name": "IPEOPLE",
-      "revenueGrowthTTM": 17.429990405414333,
-      "earningsGrowthTTM": 15.375693168423751,
-      "earningsGrowthQtr": -15.330742024722484,
-      "revenueGrowthQtr": 10.431582340905681
+    "SEVN": {
+      "name": "PHIL SEVEN CORP",
+      "revenueGrowthTTM": 15.26474916316301,
+      "earningsGrowthTTM": 1.8884761564665138,
+      "earningsGrowthQtr": 1.3915520235441086,
+      "revenueGrowthQtr": 22.787454071564227,
+      "valueTraded": 60839.99999999999
     },
     "STI": {
       "name": "STI HLDG",
       "revenueGrowthTTM": null,
       "earningsGrowthTTM": null,
-      "earningsGrowthQtr": -15.271674002640555,
-      "revenueGrowthQtr": -14.005663142622252
+      "earningsGrowthQtr": -13.793184018421684,
+      "revenueGrowthQtr": -5.7004490866468815,
+      "valueTraded": 60420
     },
-    "BEL": {
-      "name": "BELLE CORP",
-      "revenueGrowthTTM": -1.5779780049753185,
-      "earningsGrowthTTM": -0.7783996377559607,
-      "earningsGrowthQtr": 39.293769084257946,
-      "revenueGrowthQtr": 11.901424064125523
+    "FOOD": {
+      "name": "ALLIANCE SELECT",
+      "revenueGrowthTTM": -6.878255532062962,
+      "earningsGrowthTTM": -453.29432234616274,
+      "earningsGrowthQtr": -923.4181986182566,
+      "revenueGrowthQtr": -9.972381617082634,
+      "valueTraded": 59500
     },
-    "PLUS": {
-      "name": "DIGIPLUS",
-      "revenueGrowthTTM": -23.439648824507046,
-      "earningsGrowthTTM": -11.381159927408238,
-      "earningsGrowthQtr": 66.22447944521141,
-      "revenueGrowthQtr": -36.84374426298151
+    "BHI": {
+      "name": "BOULEVARD HLDG",
+      "revenueGrowthTTM": 24.697876940884356,
+      "earningsGrowthTTM": 36.94304912501009,
+      "earningsGrowthQtr": -135.94101080699582,
+      "revenueGrowthQtr": 4.703740553167764,
+      "valueTraded": 57200
     },
-    "PGOLD": {
-      "name": "PUREGOLD",
-      "revenueGrowthTTM": 10.196988753857797,
-      "earningsGrowthTTM": 10.556477739931802,
-      "earningsGrowthQtr": -1.8621839305315901,
-      "revenueGrowthQtr": 9.12347990540201
-    },
-    "APC": {
-      "name": "APC GROUP",
+    "GEO": {
+      "name": "GEOGRACE",
       "revenueGrowthTTM": null,
-      "earningsGrowthTTM": 40.32057311271218,
-      "earningsGrowthQtr": -1.6729420611265196,
-      "revenueGrowthQtr": null
+      "earningsGrowthTTM": 94.05711280461595,
+      "earningsGrowthQtr": null,
+      "revenueGrowthQtr": null,
+      "valueTraded": 56980
     },
-    "BC": {
-      "name": "BENGUET",
-      "revenueGrowthTTM": 32.76752752771433,
-      "earningsGrowthTTM": 36.99575780461653,
-      "earningsGrowthQtr": 6.26900957259329,
-      "revenueGrowthQtr": 24.18912257324087
+    "BRN": {
+      "name": "A BROWN",
+      "revenueGrowthTTM": 28.18369363663253,
+      "earningsGrowthTTM": -123.57884378304989,
+      "earningsGrowthQtr": -92.4355564511744,
+      "revenueGrowthQtr": 57.61759484829759,
+      "valueTraded": 55200
+    },
+    "MFIN": {
+      "name": "MAKATI FINANCE",
+      "revenueGrowthTTM": -40.130545220853776,
+      "earningsGrowthTTM": -405.0799066584972,
+      "earningsGrowthQtr": 21.978759332186097,
+      "revenueGrowthQtr": -1.4632466078516755,
+      "valueTraded": 52200
+    },
+    "PXP": {
+      "name": "PXP ENERGY",
+      "revenueGrowthTTM": null,
+      "earningsGrowthTTM": null,
+      "earningsGrowthQtr": 40.95907832722376,
+      "revenueGrowthQtr": 232.74287943815838,
+      "valueTraded": 50820
+    },
+    "CSB": {
+      "name": "Citystate Savings Bank Inc.",
+      "revenueGrowthTTM": -18.083681124738344,
+      "earningsGrowthTTM": -129.82685701557472,
+      "earningsGrowthQtr": -91.1436328050106,
+      "revenueGrowthQtr": -6.269449050992712,
+      "valueTraded": 48000
+    },
+    "TOP": {
+      "name": "TOP LINE",
+      "revenueGrowthTTM": 86.42555901930055,
+      "earningsGrowthTTM": 72.58712882434541,
+      "earningsGrowthQtr": 111.405208056157,
+      "revenueGrowthQtr": 130.70010417889281,
+      "valueTraded": 47300
+    },
+    "SGI": {
+      "name": "SOLID GROUP",
+      "revenueGrowthTTM": 1.4193839517666884,
+      "earningsGrowthTTM": -14.549833398154094,
+      "earningsGrowthQtr": 28.439507601729836,
+      "revenueGrowthQtr": 9.084350335303276,
+      "valueTraded": 45240
+    },
+    "MEDIC": {
+      "name": "MEDILINES",
+      "revenueGrowthTTM": 28.394184863187522,
+      "earningsGrowthTTM": 18.72824084719683,
+      "earningsGrowthQtr": 232.707547783895,
+      "revenueGrowthQtr": -23.803711713854476,
+      "valueTraded": 43200
+    },
+    "ALLHC": {
+      "name": "AYALA LAND LOG",
+      "revenueGrowthTTM": -3.4521332775250753,
+      "earningsGrowthTTM": 12.047282638255185,
+      "earningsGrowthQtr": null,
+      "revenueGrowthQtr": 23.188386613419674,
+      "valueTraded": 43000
+    },
+    "GMA7": {
+      "name": "GMA NETWORK",
+      "revenueGrowthTTM": -27.725321606214585,
+      "earningsGrowthTTM": -94.7412638918097,
+      "earningsGrowthQtr": -174.7564879944412,
+      "revenueGrowthQtr": -21.37594197172766,
+      "valueTraded": 40800
+    },
+    "PAL": {
+      "name": "PAL HLDG",
+      "revenueGrowthTTM": 8.928356951076811,
+      "earningsGrowthTTM": -200.18147632746675,
+      "earningsGrowthQtr": -687.6418386591404,
+      "revenueGrowthQtr": 8.14934977284653,
+      "valueTraded": 39600
+    },
+    "EGRN": {
+      "name": "EVERWOODS",
+      "revenueGrowthTTM": 2.3156118002096218,
+      "earningsGrowthTTM": -46.547282949752,
+      "earningsGrowthQtr": 55.34102637178986,
+      "revenueGrowthQtr": 18.83074870279712,
+      "valueTraded": 38400
+    },
+    "EW": {
+      "name": "EAST WEST BANK",
+      "revenueGrowthTTM": 18.263590203722195,
+      "earningsGrowthTTM": -9.908530096437682,
+      "earningsGrowthQtr": -37.362704666197914,
+      "revenueGrowthQtr": 14.131884572079784,
+      "valueTraded": 37074
+    },
+    "MED": {
+      "name": "MEDCO HLDG",
+      "revenueGrowthTTM": -57.44527959031965,
+      "earningsGrowthTTM": -31.090147550075635,
+      "earningsGrowthQtr": -2.255745860648304,
+      "revenueGrowthQtr": -91.6495398087749,
+      "valueTraded": 34020
+    },
+    "BSC": {
+      "name": "BASIC ENERGY",
+      "revenueGrowthTTM": 47.30286271582545,
+      "earningsGrowthTTM": -71.93358823347573,
+      "earningsGrowthQtr": 164.27022153472018,
+      "revenueGrowthQtr": 57.59603557623822,
+      "valueTraded": 33990
+    },
+    "PREIT": {
+      "name": "PREMIERE RT",
+      "revenueGrowthTTM": -42.022533571145246,
+      "earningsGrowthTTM": -507.06907245516913,
+      "earningsGrowthQtr": -51.095549950540494,
+      "revenueGrowthQtr": -38.89764808233514,
+      "valueTraded": 33970
+    },
+    "ORE": {
+      "name": "ORNTL PENINSULA",
+      "revenueGrowthTTM": null,
+      "earningsGrowthTTM": null,
+      "earningsGrowthQtr": 80.04857398395417,
+      "revenueGrowthQtr": -100,
+      "valueTraded": 33600
+    },
+    "ALCO": {
+      "name": "Arthaland Corporation",
+      "revenueGrowthTTM": -3.5613773413379777,
+      "earningsGrowthTTM": 54.73954945164249,
+      "earningsGrowthQtr": 21.358916557167635,
+      "revenueGrowthQtr": 5.364816248582071,
+      "valueTraded": 33600
+    },
+    "GSMI": {
+      "name": "GINEBRA",
+      "revenueGrowthTTM": 3.038113816536285,
+      "earningsGrowthTTM": 8.549040362831793,
+      "earningsGrowthQtr": 2.359704842812557,
+      "revenueGrowthQtr": 0.8930994822686799,
+      "valueTraded": 33088
+    },
+    "SHNG": {
+      "name": "SHANG PROP",
+      "revenueGrowthTTM": 14.327356336388508,
+      "earningsGrowthTTM": -45.54271751265656,
+      "earningsGrowthQtr": 4.549387672375489,
+      "revenueGrowthQtr": 30.325226374001566,
+      "valueTraded": 33000
+    },
+    "TFHI": {
+      "name": "TOP FRONTIER",
+      "revenueGrowthTTM": 25.319435894303023,
+      "earningsGrowthTTM": -93.031290099694,
+      "earningsGrowthQtr": -50.02199736031676,
+      "revenueGrowthQtr": 34.73449910325391,
+      "valueTraded": 32299.5
+    },
+    "HTI": {
+      "name": "HAUS TALK",
+      "revenueGrowthTTM": 20.962461568708797,
+      "earningsGrowthTTM": 12.554571631853802,
+      "earningsGrowthQtr": 90.58185307188104,
+      "revenueGrowthQtr": 96.13760862816753,
+      "valueTraded": 31000
+    },
+    "CHP": {
+      "name": "CONCREAT HLDG",
+      "revenueGrowthTTM": 15.033008763356435,
+      "earningsGrowthTTM": 91.27427762649269,
+      "earningsGrowthQtr": 58.54604226047356,
+      "revenueGrowthQtr": 15.284670771999856,
+      "valueTraded": 30360
+    },
+    "PA": {
+      "name": "PACIFICA HLDG",
+      "revenueGrowthTTM": null,
+      "earningsGrowthTTM": 94.10020469603957,
+      "earningsGrowthQtr": -64.52851192875376,
+      "revenueGrowthQtr": null,
+      "valueTraded": 30100
+    },
+    "MFC": {
+      "name": "MANULIFE",
+      "revenueGrowthTTM": 7.620958412952637,
+      "earningsGrowthTTM": 13.762851657172309,
+      "earningsGrowthQtr": -16.78473876719589,
+      "revenueGrowthQtr": -27.727229422323298,
+      "valueTraded": 26980
+    },
+    "PBC": {
+      "name": "PBCOM",
+      "revenueGrowthTTM": 8.270672628383533,
+      "earningsGrowthTTM": 18.99506250484969,
+      "earningsGrowthQtr": -41.35862966175195,
+      "revenueGrowthQtr": -0.45516842027299087,
+      "valueTraded": 26352
+    },
+    "BNCOM": {
+      "name": "BANK COMMERCE",
+      "revenueGrowthTTM": 13.671354239365604,
+      "earningsGrowthTTM": 11.437375004211804,
+      "earningsGrowthQtr": 20.027350286869495,
+      "revenueGrowthQtr": 11.458830473697697,
+      "valueTraded": 24700
+    },
+    "REDC": {
+      "name": "REPOWER ENERGY",
+      "revenueGrowthTTM": 52.427297560699735,
+      "earningsGrowthTTM": 53.61781114796764,
+      "earningsGrowthQtr": -2.8328614826519343,
+      "revenueGrowthQtr": 86.13694077019744,
+      "valueTraded": 23160
     },
     "FNI": {
       "name": "FERRONICKEL",
-      "revenueGrowthTTM": 29.500514166044617,
-      "earningsGrowthTTM": 75.98156250997677,
-      "earningsGrowthQtr": 71.28497397677582,
-      "revenueGrowthQtr": 51.79023332714727
+      "revenueGrowthTTM": 34.573202216952026,
+      "earningsGrowthTTM": 24.093254576576843,
+      "earningsGrowthQtr": 17.050368701148077,
+      "revenueGrowthQtr": 42.123082091489515,
+      "valueTraded": 19740
     },
-    "MAB": {
-      "name": "MANILA MINING B",
-      "revenueGrowthTTM": null,
-      "earningsGrowthTTM": -24.1265776242183,
-      "earningsGrowthQtr": 22.293064010268054,
-      "revenueGrowthQtr": null
+    "BKR": {
+      "name": "BRIGHT KINDLE",
+      "revenueGrowthTTM": 64.42247618681456,
+      "earningsGrowthTTM": 84.78260628103152,
+      "earningsGrowthQtr": 1.9495768277302012,
+      "revenueGrowthQtr": 116.73791515948702,
+      "valueTraded": 18400
     },
-    "NI": {
-      "name": "NIHAO",
-      "revenueGrowthTTM": null,
-      "earningsGrowthTTM": 25.033763469258098,
-      "earningsGrowthQtr": 47.56323112297132,
-      "revenueGrowthQtr": null
+    "EEI": {
+      "name": "EEI CORP",
+      "revenueGrowthTTM": 11.660217768839951,
+      "earningsGrowthTTM": null,
+      "earningsGrowthQtr": 374.4494274126127,
+      "revenueGrowthQtr": 6.227198300976246,
+      "valueTraded": 17500
     },
     "OPM": {
       "name": "ORNTL PETROL A",
       "revenueGrowthTTM": -56.38195235690042,
-      "earningsGrowthTTM": -113.98738255613772,
-      "earningsGrowthQtr": -95.02127917938188,
-      "revenueGrowthQtr": -100
+      "earningsGrowthTTM": -116.58002556160282,
+      "earningsGrowthQtr": 421.08299144514,
+      "revenueGrowthQtr": null,
+      "valueTraded": 16800
+    },
+    "V": {
+      "name": "VANTAGE",
+      "revenueGrowthTTM": -55.01359051109292,
+      "earningsGrowthTTM": -95.3585888430155,
+      "earningsGrowthQtr": -46.93895689459489,
+      "revenueGrowthQtr": -31.31711273372825,
+      "valueTraded": 16380
+    },
+    "PBB": {
+      "name": "PB BANK",
+      "revenueGrowthTTM": -1.0172861691307207,
+      "earningsGrowthTTM": -3.527987518147327,
+      "earningsGrowthQtr": -2.823290908438379,
+      "revenueGrowthQtr": 0.39530511444214256,
+      "valueTraded": 16375
+    },
+    "PHC": {
+      "name": "Philcomsat Holdings Corp.",
+      "revenueGrowthTTM": -1.0098602622388158,
+      "earningsGrowthTTM": 15.614637119914262,
+      "earningsGrowthQtr": -14.77922918601656,
+      "revenueGrowthQtr": -9.48768521647955,
+      "valueTraded": 15400
+    },
+    "ANS": {
+      "name": "ANSCOR",
+      "revenueGrowthTTM": 16.28144965332688,
+      "earningsGrowthTTM": 251.5829414287213,
+      "earningsGrowthQtr": -76.50197399470399,
+      "revenueGrowthQtr": 22.54015941315002,
+      "valueTraded": 15168
+    },
+    "PPC": {
+      "name": "PRYCE CORP",
+      "revenueGrowthTTM": 10.576858474567373,
+      "earningsGrowthTTM": 16.074407254286317,
+      "earningsGrowthQtr": 46.33057099109206,
+      "revenueGrowthQtr": 23.165580662018726,
+      "valueTraded": 15000
+    },
+    "FERRO": {
+      "name": "FERRONOUX HLDG",
+      "revenueGrowthTTM": -59.563835944844236,
+      "earningsGrowthTTM": -306.91778014340605,
+      "earningsGrowthQtr": -167.86581735607294,
+      "revenueGrowthQtr": 6499.743110695937,
+      "valueTraded": 14040
+    },
+    "GMAP": {
+      "name": "GMA Holdings, Inc. Shs Philippine Depository Receipts",
+      "revenueGrowthTTM": -26.479392706925513,
+      "earningsGrowthTTM": -31.489508122117577,
+      "earningsGrowthQtr": -48.367723788744534,
+      "revenueGrowthQtr": -33.23793459725054,
+      "valueTraded": 14040
+    },
+    "LC": {
+      "name": "LEPANTO A",
+      "revenueGrowthTTM": 46.21463691146124,
+      "earningsGrowthTTM": 119.08994200909311,
+      "earningsGrowthQtr": 61.216430475311576,
+      "revenueGrowthQtr": 36.00494886469839,
+      "valueTraded": 12780
+    },
+    "IDC": {
+      "name": "ITALPINAS",
+      "revenueGrowthTTM": 124.41579321190397,
+      "earningsGrowthTTM": -21.471833316786253,
+      "earningsGrowthQtr": 120.83666856530463,
+      "revenueGrowthQtr": 386.4876500472477,
+      "valueTraded": 11970
+    },
+    "FRUIT": {
+      "name": "FRUITAS HLDG",
+      "revenueGrowthTTM": 15.641048253498843,
+      "earningsGrowthTTM": 3.394980555326789,
+      "earningsGrowthQtr": -2.0390011002000725,
+      "revenueGrowthQtr": 19.447331025290477,
+      "valueTraded": 11340
+    },
+    "SRDC": {
+      "name": "SUPERCITY",
+      "revenueGrowthTTM": 110.65394385134057,
+      "earningsGrowthTTM": 85.92321955877665,
+      "earningsGrowthQtr": -126.40236650909927,
+      "revenueGrowthQtr": 152.6409168263593,
+      "valueTraded": 11280
+    },
+    "APC": {
+      "name": "APC GROUP",
+      "revenueGrowthTTM": null,
+      "earningsGrowthTTM": -12.57100403616837,
+      "earningsGrowthQtr": -18.856592685472563,
+      "revenueGrowthQtr": null,
+      "valueTraded": 10560
     },
     "OPMB": {
       "name": "ORNTL PETROL B",
       "revenueGrowthTTM": -56.38195235690042,
-      "earningsGrowthTTM": -113.98738255613772,
-      "earningsGrowthQtr": -95.02127917938188,
-      "revenueGrowthQtr": -100
+      "earningsGrowthTTM": -116.58002556160282,
+      "earningsGrowthQtr": 421.08299144514,
+      "revenueGrowthQtr": null,
+      "valueTraded": 10500
     },
-    "OV": {
-      "name": "PHILODRILL",
-      "revenueGrowthTTM": 9.482469434561095,
-      "earningsGrowthTTM": null,
-      "earningsGrowthQtr": null,
-      "revenueGrowthQtr": 61.15775072906702
+    "ARA": {
+      "name": "Araneta Properties Inc.",
+      "revenueGrowthTTM": -68.42836684402711,
+      "earningsGrowthTTM": -82.46580550071928,
+      "earningsGrowthQtr": -122.68165479034643,
+      "revenueGrowthQtr": -80.22731871972337,
+      "valueTraded": 10250
     },
-    "ACPB4": {
-      "name": "AC PREF B4R",
-      "revenueGrowthTTM": 5.0042594993109875,
-      "earningsGrowthTTM": 41.42906366970266,
-      "earningsGrowthQtr": 1.4007717963908504,
-      "revenueGrowthQtr": 10.358593744400672
-    },
-    "SMC2W": {
-      "name": "SMC PREF 2W",
-      "revenueGrowthTTM": null,
-      "earningsGrowthTTM": null,
-      "earningsGrowthQtr": null
-    },
-    "SMC2X": {
-      "name": "SMC PREF 2X",
-      "revenueGrowthTTM": null,
-      "earningsGrowthTTM": null,
-      "earningsGrowthQtr": null
-    },
-    "X": {
-      "name": "XURPAS",
-      "revenueGrowthTTM": -6.517583222767613,
-      "earningsGrowthTTM": -138.5445345567484,
-      "earningsGrowthQtr": -52.98554473374957,
-      "revenueGrowthQtr": -21.78200602612209
+    "PRMX": {
+      "name": "Primex Corp.",
+      "revenueGrowthTTM": -54.821698513875795,
+      "earningsGrowthTTM": -41.75002209807641,
+      "earningsGrowthQtr": 88.4072914116832,
+      "revenueGrowthQtr": 18.41093908017919,
+      "valueTraded": 10000
     },
     "MB": {
       "name": "MANILA BULLETIN",
-      "revenueGrowthTTM": -7.041814269212911,
-      "earningsGrowthTTM": 554.5527605623885,
-      "earningsGrowthQtr": 104.22878302211348,
-      "revenueGrowthQtr": -8.508330501661822
+      "revenueGrowthTTM": -10.933371591379306,
+      "earningsGrowthTTM": 1130.2850890196958,
+      "earningsGrowthQtr": 13.799802171861678,
+      "revenueGrowthQtr": -12.202161757112744,
+      "valueTraded": 9800.000000000002
     },
-    "MWP6B": {
-      "name": "MWIDE PREF 6B",
+    "PSB": {
+      "name": "PSBANK",
+      "revenueGrowthTTM": 3.030173700925003,
+      "earningsGrowthTTM": -44.10601338405456,
+      "earningsGrowthQtr": -53.39836251061587,
+      "revenueGrowthQtr": -0.512721756706833,
+      "valueTraded": 9710
+    },
+    "MHC": {
+      "name": "Mabuhay Holdings Corp.",
+      "revenueGrowthTTM": -21.263028675170982,
+      "earningsGrowthTTM": 43.069017874556245,
+      "earningsGrowthQtr": null,
+      "revenueGrowthQtr": -4.892903134340702,
+      "valueTraded": 9380
+    },
+    "VITA": {
+      "name": "VITARICH",
+      "revenueGrowthTTM": -6.502093468922064,
+      "earningsGrowthTTM": -678.1311826351248,
+      "earningsGrowthQtr": -148.82754989936507,
+      "revenueGrowthQtr": -7.340100994240656,
+      "valueTraded": 9000
+    },
+    "ABS": {
+      "name": "ABS CBN",
+      "revenueGrowthTTM": -13.808289762860618,
+      "earningsGrowthTTM": -25.713961469460216,
+      "earningsGrowthQtr": 22.563072968950795,
+      "revenueGrowthQtr": 4.588512848785532,
+      "valueTraded": 8600
+    },
+    "ABA": {
+      "name": "ABACORE CAPITAL",
+      "revenueGrowthTTM": -8.755189898142063,
+      "earningsGrowthTTM": -66.21985711644197,
+      "earningsGrowthQtr": -577.9431870417634,
+      "revenueGrowthQtr": -41.839709644790865,
+      "valueTraded": 8100.000000000001
+    },
+    "MA": {
+      "name": "MANILA MINING A",
+      "revenueGrowthTTM": null,
+      "earningsGrowthTTM": -30.89075587251719,
+      "earningsGrowthQtr": -1.3832601209092426,
+      "revenueGrowthQtr": null,
+      "valueTraded": 8000
+    },
+    "LFM": {
+      "name": "LIBERTY FLOUR",
+      "revenueGrowthTTM": 30.399690588039768,
+      "earningsGrowthTTM": 107.7529235919465,
+      "earningsGrowthQtr": -99.26211266508035,
+      "revenueGrowthQtr": 2.7401184281427646,
+      "valueTraded": 7840.000000000001
+    },
+    "UPM": {
+      "name": "UNITED PARAGON",
+      "revenueGrowthTTM": null,
+      "earningsGrowthTTM": -177.26150710328173,
+      "earningsGrowthQtr": 9.843720781449008,
+      "revenueGrowthQtr": null,
+      "valueTraded": 7600
+    },
+    "SMC2P": {
+      "name": "San Miguel Corporation Pfd Registered Shs",
+      "revenueGrowthTTM": 25.06218993299829,
+      "earningsGrowthTTM": -66.32188498402556,
+      "earningsGrowthQtr": -171.5759312320917,
+      "revenueGrowthQtr": 34.43260376387049,
+      "valueTraded": 7400
+    },
+    "CEU": {
+      "name": "CENTRO ESCOLAR",
+      "revenueGrowthTTM": -4.4078732841456505,
+      "earningsGrowthTTM": -36.377856245167195,
+      "earningsGrowthQtr": -249.91112414911444,
+      "revenueGrowthQtr": -9.753429543876377,
+      "valueTraded": 7294
+    },
+    "FPH": {
+      "name": "FIRST PHIL HLDG",
       "revenueGrowthTTM": null,
       "earningsGrowthTTM": null,
-      "earningsGrowthQtr": null
+      "earningsGrowthQtr": 4.658151765589782,
+      "revenueGrowthQtr": 73.41380686352753,
+      "valueTraded": 7128
     },
-    "ACENB": {
-      "name": "ACEN PREF B",
+    "ECP": {
+      "name": "EASYCALL",
+      "revenueGrowthTTM": 7.838450843262973,
+      "earningsGrowthTTM": -140.76578228433442,
+      "earningsGrowthQtr": null,
+      "revenueGrowthQtr": 15.924928233849345,
+      "valueTraded": 6959.999999999999
+    },
+    "LCB": {
+      "name": "LEPANTO B",
+      "revenueGrowthTTM": 46.21463691146124,
+      "earningsGrowthTTM": 119.08994200909311,
+      "earningsGrowthQtr": 61.216430475311576,
+      "revenueGrowthQtr": 36.00494886469839,
+      "valueTraded": 6000
+    },
+    "JOH": {
+      "name": "Jolliville Holdings Corp.",
+      "revenueGrowthTTM": 28.183676127589763,
+      "earningsGrowthTTM": 34.95381682249927,
+      "earningsGrowthQtr": null,
+      "revenueGrowthQtr": 46.89335030607265,
+      "valueTraded": 5860
+    },
+    "UPSON": {
+      "name": "UPSON INTL CORP",
+      "revenueGrowthTTM": 3.0504565794545777,
+      "earningsGrowthTTM": 28.9096801865455,
+      "earningsGrowthQtr": 58.19059591084348,
+      "revenueGrowthQtr": -4.1459763957794316,
+      "valueTraded": 5810
+    },
+    "ALTER": {
+      "name": "ALTERNERGY HLDG",
+      "revenueGrowthTTM": 57.898812279412425,
+      "earningsGrowthTTM": -60.777427437068255,
+      "earningsGrowthQtr": -73.35477541276022,
+      "revenueGrowthQtr": 87.68849995610393,
+      "valueTraded": 5760
+    },
+    "ENEX": {
+      "name": "ENEX Energy Corp",
+      "revenueGrowthTTM": null,
+      "earningsGrowthTTM": -1088.9951893550067,
+      "earningsGrowthQtr": -2.2477321342655916,
+      "revenueGrowthQtr": null,
+      "valueTraded": 5620
+    },
+    "SPM": {
+      "name": "Seafront Resources Corp.",
+      "revenueGrowthTTM": 59.013306696346035,
+      "earningsGrowthTTM": 582.1744639078598,
+      "earningsGrowthQtr": 373.10289994603704,
+      "revenueGrowthQtr": -15.058480398108953,
+      "valueTraded": 5380
+    },
+    "LBC": {
+      "name": "LBC EXPRESS",
+      "revenueGrowthTTM": 2.6327819572085103,
+      "earningsGrowthTTM": -140.7072675671671,
+      "earningsGrowthQtr": -87.68228128038729,
+      "revenueGrowthQtr": 8.34188430361235,
+      "valueTraded": 5286
+    },
+    "ECVC": {
+      "name": "EC VULCAN",
+      "revenueGrowthTTM": 39.35159653162731,
+      "earningsGrowthTTM": null,
+      "earningsGrowthQtr": 80.82264147956177,
+      "revenueGrowthQtr": 32.40835725558278,
+      "valueTraded": 5200
+    },
+    "IS": {
+      "name": "ISLAND INFO",
+      "revenueGrowthTTM": 5,
+      "earningsGrowthTTM": 50.79766811171562,
+      "earningsGrowthQtr": null,
+      "revenueGrowthQtr": 4.9999999999999964,
+      "valueTraded": 4960
+    },
+    "HI": {
+      "name": "HOUSE OF INV",
+      "revenueGrowthTTM": 39.59587225239752,
+      "earningsGrowthTTM": -22.418092150010928,
+      "earningsGrowthQtr": -82.27343578488512,
+      "revenueGrowthQtr": 32.56421645309213,
+      "valueTraded": 4900
+    },
+    "FJP": {
+      "name": "FJ PRINCE A",
+      "revenueGrowthTTM": 225.0703029045261,
+      "earningsGrowthTTM": -91.18044475981448,
+      "earningsGrowthQtr": -175.93966561107922,
+      "revenueGrowthQtr": 116.34306286099839,
+      "valueTraded": 4820
+    },
+    "PAX": {
+      "name": "Paxys Inc.",
+      "revenueGrowthTTM": -52.84798860804557,
+      "earningsGrowthTTM": -5.160989629859801,
+      "earningsGrowthQtr": -36.57356219753131,
+      "revenueGrowthQtr": null,
+      "valueTraded": 4800
+    },
+    "RLT": {
+      "name": "PHIL REALTY",
+      "revenueGrowthTTM": -51.343452622385044,
+      "earningsGrowthTTM": 79.59794355572231,
+      "earningsGrowthQtr": 55.767350816728566,
+      "revenueGrowthQtr": -45.092765005954554,
+      "valueTraded": 4700
+    },
+    "PERC": {
+      "name": "PETROENERGY",
+      "revenueGrowthTTM": 14.442455271104116,
+      "earningsGrowthTTM": 1.0562662589121556,
+      "earningsGrowthQtr": 17.781528965560724,
+      "revenueGrowthQtr": 38.732997215578905,
+      "valueTraded": 4700
+    },
+    "EURO": {
+      "name": "EUROMED",
+      "revenueGrowthTTM": 6.405348670487146,
+      "earningsGrowthTTM": 33.52902298766956,
+      "earningsGrowthQtr": 11.733166686358873,
+      "revenueGrowthQtr": 12.188442629468474,
+      "valueTraded": 4640
+    },
+    "VVT": {
+      "name": "Vivant Corporation",
+      "revenueGrowthTTM": 31.930944252706134,
+      "earningsGrowthTTM": -12.374125832540638,
+      "earningsGrowthQtr": -24.962450614084872,
+      "revenueGrowthQtr": 19.020894366637027,
+      "valueTraded": 4160
+    },
+    "SFI": {
+      "name": "SWIFT FOODS",
+      "revenueGrowthTTM": -54.76821536222845,
+      "earningsGrowthTTM": -121.85778619609965,
+      "earningsGrowthQtr": -231.10831234256926,
+      "revenueGrowthQtr": -94.64921199796645,
+      "valueTraded": 4100
+    },
+    "FDC": {
+      "name": "FILINVEST DEV",
+      "revenueGrowthTTM": 10.753765088544814,
+      "earningsGrowthTTM": 1.1060695106302105,
+      "earningsGrowthQtr": -15.159773508155286,
+      "revenueGrowthQtr": 13.090776957368153,
+      "valueTraded": 3840
+    },
+    "DFNN": {
+      "name": "DFNN INC",
+      "revenueGrowthTTM": -47.38000262996069,
+      "earningsGrowthTTM": -12.976845951159335,
+      "earningsGrowthQtr": 28.08818114470962,
+      "revenueGrowthQtr": -33.01054590561052,
+      "valueTraded": 3780
+    },
+    "CROWN": {
+      "name": "CROWN ASIA",
+      "revenueGrowthTTM": 24.172362678638,
+      "earningsGrowthTTM": 29.459813410007097,
+      "earningsGrowthQtr": -51.36396251600516,
+      "revenueGrowthQtr": 31.64057816008831,
+      "valueTraded": 3680
+    },
+    "CLI": {
+      "name": "CEB LANDMASTERS",
+      "revenueGrowthTTM": -11.187714834572207,
+      "earningsGrowthTTM": -8.689947012586606,
+      "earningsGrowthQtr": -51.71399936680907,
+      "revenueGrowthQtr": -3.906390956406202,
+      "valueTraded": 3600
+    },
+    "MAH": {
+      "name": "METRO ALLIANCE",
+      "revenueGrowthTTM": 21.74110761751362,
+      "earningsGrowthTTM": null,
+      "earningsGrowthQtr": -470.0383498951204,
+      "revenueGrowthQtr": -4.305239479547772,
+      "valueTraded": 3500
+    },
+    "SPC": {
+      "name": "SPC POWER",
+      "revenueGrowthTTM": 12.421462919454322,
+      "earningsGrowthTTM": -27.445275593537367,
+      "earningsGrowthQtr": -48.280418152948364,
+      "revenueGrowthQtr": -3.960892349414723,
+      "valueTraded": 3479.9999999999995
+    },
+    "MAC": {
+      "name": "MACROASIA",
+      "revenueGrowthTTM": 4.640616051150249,
+      "earningsGrowthTTM": -16.268484237361992,
+      "earningsGrowthQtr": -67.66778767030027,
+      "revenueGrowthQtr": -3.9274070175208093,
+      "valueTraded": 3290
+    },
+    "WIN": {
+      "name": "WELLEX INDUS",
+      "revenueGrowthTTM": -42.08056371966405,
+      "earningsGrowthTTM": -108.56205091113058,
+      "earningsGrowthQtr": -61.22939260358648,
+      "revenueGrowthQtr": -26.11447193673375,
+      "valueTraded": 3200
+    },
+    "DIZ": {
+      "name": "Dizon Copper Silver Mines Inc.",
+      "revenueGrowthTTM": null,
+      "earningsGrowthTTM": 1.7780535332434078,
+      "earningsGrowthQtr": 35.09612749128783,
+      "revenueGrowthQtr": null,
+      "valueTraded": 3180
+    },
+    "REG": {
+      "name": "REPUBLIC GLASS",
+      "revenueGrowthTTM": -31.50687599828587,
+      "earningsGrowthTTM": 15.178544108197437,
+      "earningsGrowthQtr": 51.45851748958202,
+      "revenueGrowthQtr": 34.59165942658558,
+      "valueTraded": 3100
+    },
+    "EMI": {
+      "name": "EMPERADOR",
+      "revenueGrowthTTM": 8.548594942117159,
+      "earningsGrowthTTM": -36.12414958434139,
+      "earningsGrowthQtr": 47.363193190649326,
+      "revenueGrowthQtr": 34.535619310951645,
+      "valueTraded": 3060
+    },
+    "ZHI": {
+      "name": "ZEUS HLDG",
+      "revenueGrowthTTM": null,
+      "earningsGrowthTTM": -3.5508477108817784,
+      "earningsGrowthQtr": 0.02783736429284907,
+      "revenueGrowthQtr": null,
+      "valueTraded": 3040
+    },
+    "LMG": {
+      "name": "LMG CORP",
+      "revenueGrowthTTM": null,
+      "earningsGrowthTTM": 32.54552150986786,
+      "earningsGrowthQtr": -227.21382067241916,
+      "revenueGrowthQtr": null,
+      "valueTraded": 3000
+    },
+    "KPPI": {
+      "name": "KEPWEALTH",
+      "revenueGrowthTTM": 15.96812770932408,
+      "earningsGrowthTTM": 65.07789045490681,
+      "earningsGrowthQtr": 53.3745361779955,
+      "revenueGrowthQtr": 10.099984058218062,
+      "valueTraded": 2880
+    },
+    "BALAI": {
+      "name": "Balai Ni Fruitas, Inc.",
       "revenueGrowthTTM": null,
       "earningsGrowthTTM": null,
-      "earningsGrowthQtr": null
+      "earningsGrowthQtr": null,
+      "revenueGrowthQtr": null,
+      "valueTraded": 2800.0000000000005
+    },
+    "PRC": {
+      "name": "PHIL RACING",
+      "revenueGrowthTTM": 29.168545468336678,
+      "earningsGrowthTTM": -289.9542119499323,
+      "earningsGrowthQtr": -110.30860833771061,
+      "revenueGrowthQtr": 42.67209916674262,
+      "valueTraded": 2720
+    },
+    "KEP": {
+      "name": "KEPPEL PROP",
+      "revenueGrowthTTM": null,
+      "earningsGrowthTTM": null,
+      "earningsGrowthQtr": -83.62357662260276,
+      "revenueGrowthQtr": null,
+      "valueTraded": 2500
+    },
+    "XG": {
+      "name": "NexGen Energy Corp",
+      "revenueGrowthTTM": -3.9997664307171097,
+      "earningsGrowthTTM": -2071.16134414846,
+      "earningsGrowthQtr": -0.5791471283954999,
+      "revenueGrowthQtr": 51.170724763405616,
+      "valueTraded": 2450
+    },
+    "RCI": {
+      "name": "ROXAS AND CO",
+      "revenueGrowthTTM": null,
+      "earningsGrowthTTM": null,
+      "earningsGrowthQtr": 98.58712335210865,
+      "revenueGrowthQtr": -16.656332910370285,
+      "valueTraded": 2380
+    },
+    "FFI": {
+      "name": "Filipino Fund, Inc.",
+      "revenueGrowthTTM": -0.7957450816767502,
+      "earningsGrowthTTM": 75.56288633891192,
+      "earningsGrowthQtr": 16.233460939334954,
+      "revenueGrowthQtr": -29.80518727782681,
+      "valueTraded": 2364
+    },
+    "CA": {
+      "name": "Concrete Aggregates Corp.",
+      "revenueGrowthTTM": 30.794120726318035,
+      "earningsGrowthTTM": 36.43297138420874,
+      "earningsGrowthQtr": 20.352457322262456,
+      "revenueGrowthQtr": 19.068688712982592,
+      "valueTraded": 2272
+    },
+    "MACAY": {
+      "name": "Macay Holdings, Inc.",
+      "revenueGrowthTTM": 16.097873570051934,
+      "earningsGrowthTTM": 34.471738506893914,
+      "earningsGrowthQtr": 35.07410172791558,
+      "revenueGrowthQtr": 16.943128166973068,
+      "valueTraded": 2188
+    },
+    "JAS": {
+      "name": "Jackstones, Inc.",
+      "revenueGrowthTTM": 32.325902216444305,
+      "earningsGrowthTTM": 94.0006984395324,
+      "earningsGrowthQtr": -94.80434417368858,
+      "revenueGrowthQtr": -24.577228996651034,
+      "valueTraded": 2150
+    },
+    "WPI": {
+      "name": "WATERFRONT",
+      "revenueGrowthTTM": -11.706643661915704,
+      "earningsGrowthTTM": -100.85600032700765,
+      "earningsGrowthQtr": 48.483354526717385,
+      "revenueGrowthQtr": -5.304216156132332,
+      "valueTraded": 2080
+    },
+    "RCB": {
+      "name": "RCBC",
+      "revenueGrowthTTM": 3.881174348610296,
+      "earningsGrowthTTM": -35.727969348659,
+      "earningsGrowthQtr": -68.56234546096786,
+      "revenueGrowthQtr": 6.462014703985554,
+      "valueTraded": 1950
+    },
+    "LSC": {
+      "name": "LORENZO SHIPPNG",
+      "revenueGrowthTTM": -32.53168158512233,
+      "earningsGrowthTTM": 51.37865512601629,
+      "earningsGrowthQtr": 53.174508954315904,
+      "revenueGrowthQtr": -77.83136229166774,
+      "valueTraded": 1950
+    },
+    "STN": {
+      "name": "Steniel Manufacturing Corp.",
+      "revenueGrowthTTM": 8.467044664681515,
+      "earningsGrowthTTM": 106.88990680777128,
+      "earningsGrowthQtr": -560.9066823667943,
+      "revenueGrowthQtr": 23.901428804736426,
+      "valueTraded": 1900
+    },
+    "IPO": {
+      "name": "IPEOPLE",
+      "revenueGrowthTTM": 9.11533431034211,
+      "earningsGrowthTTM": -102.89033704285508,
+      "earningsGrowthQtr": -270.75016136678335,
+      "revenueGrowthQtr": -1.8899138295528306,
+      "valueTraded": 1872
+    },
+    "MAXS": {
+      "name": "MAXS GROUP",
+      "revenueGrowthTTM": 3.4896816390769074,
+      "earningsGrowthTTM": -7.944362814139215,
+      "earningsGrowthQtr": 181.85201894879316,
+      "revenueGrowthQtr": 8.293509825092725,
+      "valueTraded": 1860
+    },
+    "PRIM": {
+      "name": "PRIME MEDIA",
+      "revenueGrowthTTM": 437.63385942339045,
+      "earningsGrowthTTM": null,
+      "earningsGrowthQtr": 54.73971818454887,
+      "revenueGrowthQtr": -96.11650485436894,
+      "valueTraded": 1830
+    },
+    "LPC": {
+      "name": "LFM PROP",
+      "revenueGrowthTTM": 1.0017680280512355,
+      "earningsGrowthTTM": -253.2080642712615,
+      "earningsGrowthQtr": -85.36729390028523,
+      "revenueGrowthQtr": 14.289761743396884,
+      "valueTraded": 1799.9999999999998
+    },
+    "SLI": {
+      "name": "STA LUCIA LAND",
+      "revenueGrowthTTM": -2.9566122129163426,
+      "earningsGrowthTTM": -26.310752873034815,
+      "earningsGrowthQtr": -16.846716136166084,
+      "revenueGrowthQtr": 12.41709627658867,
+      "valueTraded": 1740
+    },
+    "MG": {
+      "name": "MG HLDG",
+      "revenueGrowthTTM": -9.140011797246173,
+      "earningsGrowthTTM": -53.4592752862584,
+      "earningsGrowthQtr": -1216.492736539195,
+      "revenueGrowthQtr": 4.938139505269298,
+      "valueTraded": 1380.0000000000002
+    },
+    "PMPC": {
+      "name": "PANASONIC",
+      "revenueGrowthTTM": -1.1354180793474662,
+      "earningsGrowthTTM": -105.33497686560891,
+      "earningsGrowthQtr": -141.2250292211242,
+      "revenueGrowthQtr": 12.464331702832594,
+      "valueTraded": 1378
+    },
+    "IMP": {
+      "name": "Imperial Resources, Inc. (Philippines)",
+      "revenueGrowthTTM": null,
+      "earningsGrowthTTM": -57.45521172113046,
+      "earningsGrowthQtr": -5.81515689988479,
+      "revenueGrowthQtr": null,
+      "valueTraded": 1090
+    },
+    "MRSGI": {
+      "name": "METRO RETAIL",
+      "revenueGrowthTTM": 3.3317497422794093,
+      "earningsGrowthTTM": 21.47072314978677,
+      "earningsGrowthQtr": 3.050898066424114,
+      "revenueGrowthQtr": -0.22844613081568513,
+      "valueTraded": 1070
+    },
+    "PIZZA": {
+      "name": "SHAKEYS PIZZA",
+      "revenueGrowthTTM": 10.071693891172318,
+      "earningsGrowthTTM": -49.488652867613006,
+      "earningsGrowthQtr": -66.5589180241969,
+      "revenueGrowthQtr": 12.914859397313695,
+      "valueTraded": 1046
+    },
+    "OM": {
+      "name": "OMICO CORP",
+      "revenueGrowthTTM": 7.442222938234836,
+      "earningsGrowthTTM": -142.46073757824144,
+      "earningsGrowthQtr": -114.51687115369332,
+      "revenueGrowthQtr": -8.35924972480086,
+      "valueTraded": 1000
+    },
+    "DWC": {
+      "name": "DISCOVERY WORLD",
+      "revenueGrowthTTM": -0.37445735927685514,
+      "earningsGrowthTTM": -23.982743275501818,
+      "earningsGrowthQtr": 37.5063728442094,
+      "revenueGrowthQtr": -23.96841710418421,
+      "valueTraded": 1000
+    },
+    "ELI": {
+      "name": "EMPIRE EAST",
+      "revenueGrowthTTM": -7.715996372344878,
+      "earningsGrowthTTM": -10.637336774463368,
+      "earningsGrowthQtr": -41.06387736846385,
+      "revenueGrowthQtr": -15.209519968717004,
+      "valueTraded": 990
+    },
+    "ASLAG": {
+      "name": "RASLAG",
+      "revenueGrowthTTM": 64.4290730406217,
+      "earningsGrowthTTM": 25.394694267093044,
+      "earningsGrowthQtr": -108.50569092754772,
+      "revenueGrowthQtr": 16.777577104871106,
+      "valueTraded": 980
+    },
+    "BCOR": {
+      "name": "BERJAYA",
+      "revenueGrowthTTM": -0.5336818021578478,
+      "earningsGrowthTTM": -523.996546381238,
+      "earningsGrowthQtr": 65.28147049930483,
+      "revenueGrowthQtr": 5.519946381153508,
+      "valueTraded": 930.0000000000001
+    },
+    "CAT": {
+      "name": "CNTRL AZUCARERA",
+      "revenueGrowthTTM": 28.06981507830978,
+      "earningsGrowthTTM": -67.83089872853718,
+      "earningsGrowthQtr": -2.710544706790632,
+      "revenueGrowthQtr": 29.377968631935847,
+      "valueTraded": 851
+    },
+    "SMC2Q": {
+      "name": "San Miguel Corporation Pfd Registered Shs",
+      "revenueGrowthTTM": 25.06218993299829,
+      "earningsGrowthTTM": -66.32188498402556,
+      "earningsGrowthQtr": -171.5759312320917,
+      "revenueGrowthQtr": 34.43260376387049,
+      "valueTraded": 719.5
+    },
+    "GERI": {
+      "name": "GLOBAL ESTATE",
+      "revenueGrowthTTM": 3.0929879781703957,
+      "earningsGrowthTTM": 26.741233755450917,
+      "earningsGrowthQtr": 79.09306958504736,
+      "revenueGrowthQtr": 22.550183964724038,
+      "valueTraded": 620
+    },
+    "MVC": {
+      "name": "MABUHAY VINYL",
+      "revenueGrowthTTM": 17.625781650436856,
+      "earningsGrowthTTM": 106.82069240528472,
+      "earningsGrowthQtr": 141.88621566751453,
+      "revenueGrowthQtr": 34.63311253914106,
+      "valueTraded": 539
+    },
+    "FAF": {
+      "name": "FIRST ABACUS",
+      "revenueGrowthTTM": -1.4502702285989302,
+      "earningsGrowthTTM": -52.144194436468624,
+      "earningsGrowthQtr": 10.481250150811892,
+      "revenueGrowthQtr": 71.57204241944949,
+      "valueTraded": 500
+    },
+    "TFC": {
+      "name": "PTFC Redevelopment Corporation",
+      "revenueGrowthTTM": 5.720688479933058,
+      "earningsGrowthTTM": 6.075338395195505,
+      "earningsGrowthQtr": 0.4010145012553224,
+      "revenueGrowthQtr": 2.9764105359329074,
+      "valueTraded": 500
+    },
+    "CDC": {
+      "name": "CITYLAND DEVT",
+      "revenueGrowthTTM": 4.440706481806945,
+      "earningsGrowthTTM": 22.501134763858907,
+      "earningsGrowthQtr": 50.45577547804113,
+      "revenueGrowthQtr": -19.698187053466672,
+      "valueTraded": 500
     }
-  },
-  "coverageQtrEarnings": {
-    "fetched": 209,
-    "total": 251
   }
 }
