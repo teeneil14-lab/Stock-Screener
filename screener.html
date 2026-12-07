@@ -6646,15 +6646,23 @@ async function fetchYF(ticker, range, interval) {
   const cached = _yfCache.get(key);
   if (cached && (Date.now() - cached.ts) < _YF_CACHE_TTL) return cached.data;
 
-  const res = await fetch(`/api/yf?ticker=${encodeURIComponent(ticker)}&range=${range}&interval=${interval}`);
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const json = await res.json();
-  const result = json?.chart?.result?.[0];
-  if (!result) throw new Error('No chart data');
-  const data = parseYFResult(result);
-  _yfCache.set(key, { data, ts: Date.now() });
-  return data;
+  // Share one in-flight request between callers asking for the same ticker at the
+  // same time (e.g. one ticker starred on several dates) instead of re-fetching it.
+  if (_yfInflight.has(key)) return _yfInflight.get(key);
+  const p = (async () => {
+    const res = await fetch(`/api/yf?ticker=${encodeURIComponent(ticker)}&range=${range}&interval=${interval}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = await res.json();
+    const result = json?.chart?.result?.[0];
+    if (!result) throw new Error('No chart data');
+    const data = parseYFResult(result);
+    _yfCache.set(key, { data, ts: Date.now() });
+    return data;
+  })();
+  _yfInflight.set(key, p);
+  try { return await p; } finally { _yfInflight.delete(key); }
 }
+const _yfInflight = new Map();
 
 // Convert Yahoo Finance chart result into an array of { t, o, h, l, c, v } bars
 function parseYFResult(result) {
@@ -9911,7 +9919,7 @@ async function renderPicksAnalytics() {
   // separate performance data, preventing an older entry's result from polluting a newer one)
   const needsFetch = liked.filter(e => !_picksPerf[`${e.ticker}_${e.starredAt}`]);
   if (needsFetch.length > 0) {
-    const BATCH = 4;
+    const BATCH = 16;
     for (let i = 0; i < needsFetch.length; i += BATCH) {
       if (picksViewMode !== 'analytics') return;
       await Promise.all(needsFetch.slice(i, i + BATCH).map(e => loadPickPerformance(e)));
@@ -10348,7 +10356,7 @@ function renderPicksList() {
   if (needsFetch.length < sorted.length) updatePicksSummary(); // flush cached rows into summary
   // Batch 4 at a time so we don't fire 20+ simultaneous Yahoo Finance requests
   (async () => {
-    const BATCH = 4;
+    const BATCH = 16;
     for (let i = 0; i < needsFetch.length; i += BATCH) {
       if (picksViewMode !== 'list') return;
       await Promise.all(needsFetch.slice(i, i + BATCH).map(e => loadPickPerformance(e)));
