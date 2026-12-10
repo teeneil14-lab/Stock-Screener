@@ -105,6 +105,13 @@
   }
   .tab-bar::-webkit-scrollbar { display: none; }
   /* Very narrow windows (iPad 1/3 split): tighten the top header and let it wrap so nothing is wider than the screen */
+  /* Narrow windows (iPad split screen): keep the results toolbar on ONE line that scrolls sideways (like the tab row) instead of wrapping into a tall column */
+  @media (max-width: 760px) {
+    .toolbar { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; justify-content: flex-start; gap: 14px; }
+    .toolbar::-webkit-scrollbar { display: none; }
+    .toolbar > div, .toolbar-right > *, .toolbar > div > * { flex-shrink: 0; }
+    .result-count { white-space: nowrap; }
+  }
   @media (max-width: 480px) {
     .header { padding: 10px 12px; flex-wrap: wrap; row-gap: 6px; }
     .header-meta { display: none; }
