@@ -13,6 +13,7 @@ const MIME = {
   '.css':  'text/css',
   '.txt':  'text/plain',
   '.json': 'application/json',
+  '.png':  'image/png',
 };
 
 // ─── Response cache ──────────────────────────────────────────────────────────
