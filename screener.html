@@ -1508,6 +1508,11 @@
   }
   .chart-info-bar.visible { display: flex; }
 
+  /* popup copy of the bar: wrap onto a second line instead of scrolling sideways */
+  #refine-modal-infobar { height: auto; min-height: 46px; flex-wrap: wrap; overflow: visible; padding: 6px 14px; row-gap: 6px; }
+  #refine-modal-infobar .cib-divider { margin: 0 9px; }
+  #refine-modal-infobar .cib-tags { flex-wrap: wrap; }
+
   .cib-divider {
     width: 1px;
     height: 20px;
@@ -5048,7 +5053,7 @@
       <div class="refine-modal-section-label">RECENT NEWS</div>
       <div id="refine-modal-news" class="refine-modal-news">Loading…</div>
     </div>
-    <div class="chart-info-bar" id="refine-modal-infobar" style="overflow-x:auto"></div>
+    <div class="chart-info-bar" id="refine-modal-infobar"></div>
   </div>
 </div>
 
