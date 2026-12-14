@@ -16031,7 +16031,7 @@ function _buildGlanceChart(container, r) {
 const NH_SHIFT = 6 * 3600, NH_ATR_N = 14, NH_NEAR = 0.5, NH_GRACE = 4 * 86400, NH_WK_TOP = 0.75;
 const NH_NEAR_LEVELS = [true, true, true, false];
 const NH_LV = ['52W', 'Q', 'M', 'W'];
-let nhLoadedKey = null, nhLoading = false, nhData = {}, nhFailed = [], nhTF = 'W', nhRange = '12M', nhCols = 4;
+let nhLoadedAt = 0, nhLoadedKey = null, nhLoading = false, nhData = {}, nhFailed = [], nhTF = 'W', nhRange = '12M', nhCols = 4;
 const _nhCharts = {};
 let _nhObserver = null, _nhRows = [];
 
@@ -16101,33 +16101,69 @@ async function nhFetchOne(ticker) {
   } catch { return null; }
 }
 
+// Saved in the browser (IndexedDB) so reopening the page shows the list instantly;
+// data older than NH_FRESH_MS is shown straight away and refreshed in the background.
+const NH_FRESH_MS = 10 * 60 * 1000;
+function nhDB() {
+  return new Promise((res, rej) => {
+    const rq = indexedDB.open('nh-cache', 1);
+    rq.onupgradeneeded = () => rq.result.createObjectStore('kv');
+    rq.onsuccess = () => res(rq.result); rq.onerror = () => rej(rq.error);
+  });
+}
+async function nhCacheGet() {
+  try { const db = await nhDB(); return await new Promise(r => { const q = db.transaction('kv').objectStore('kv').get('bars'); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); } catch { return null; }
+}
+async function nhCachePut(obj) {
+  try { const db = await nhDB(); db.transaction('kv', 'readwrite').objectStore('kv').put(obj, 'bars'); } catch {}
+}
+
 async function nhLoad(force) {
   const uni = nhUniverse();
   const key = uni.map(t => t.ticker).join(',');
   const body = document.getElementById('nh-body'), st = document.getElementById('nh-status');
   if (nhLoading) return;
   if (!uni.length) { body.innerHTML = '<div class="nh-nodata">No tickers yet. Load a .txt file into a watchlist slot on the Screener tab first.</div>'; st.textContent = ''; return; }
-  if (!force && nhLoadedKey === key) return;
+  if (!force && nhLoadedKey === key && Date.now() - nhLoadedAt < NH_FRESH_MS) return;
   nhLoading = true;
-  _nhDestroy();
-  nhData = {}; nhFailed = [];
-  // Rolling pool of 30 requests (no waiting for a whole batch), and the grid is drawn
-  // as results arrive so the first cards show within seconds; charts only build when visible.
+  let todo = uni, shown = false, saved = null;
+  if (!force) saved = await nhCacheGet();
+  if (saved && saved.data) {
+    uni.forEach(t => { const c = saved.data[t.ticker]; if (c && c.arr && c.arr.length > 1) nhData[t.ticker] = { arr: c.arr, sc: nhScore(c.arr), ex: t.exchange }; });
+    nhFailed = [];
+    if (Object.keys(nhData).length) {
+      nhRender(true); shown = true;
+      const fresh = Date.now() - saved.ts < NH_FRESH_MS;
+      todo = fresh ? uni.filter(t => !nhData[t.ticker] && !(saved.failed || []).includes(t.ticker)) : uni;
+      nhFailed = fresh ? (saved.failed || []).filter(tk => uni.some(t => t.ticker === tk)) : [];
+      if (!todo.length) { nhRender(false); nhLoadedKey = key; nhLoadedAt = saved.ts; nhLoading = false; return; }
+      st.textContent = `Showing saved data · refreshing ${todo.length}…`;
+    }
+  }
+  if (!shown) { _nhDestroy(); nhData = {}; nhFailed = []; }
+  const fetched = {}, failed = [];
   let next = 0, done = 0, lastDraw = 0;
-  const draw = () => { lastDraw = done; nhRender(true); st.textContent = `Loading ${done} / ${uni.length}… (list updates as data arrives)`; };
   const worker = async () => {
-    while (next < uni.length) {
-      const t = uni[next++];
+    while (next < todo.length) {
+      const t = todo[next++];
       const d = await nhFetchOne(t.ticker);
-      if (d) nhData[t.ticker] = { ...d, ex: t.exchange }; else nhFailed.push(t.ticker);
+      if (d) { fetched[t.ticker] = d; if (!shown) nhData[t.ticker] = { ...d, ex: t.exchange }; } else failed.push(t.ticker);
       done++;
-      st.textContent = `Loading ${done} / ${uni.length}…`;
-      if (done - lastDraw >= (lastDraw < 60 ? 30 : 120)) draw();
+      if (!shown) {
+        st.textContent = `Loading ${done} / ${todo.length}…`;
+        if (done - lastDraw >= (lastDraw < 60 ? 30 : 120)) { lastDraw = done; nhRender(true); }
+      } else st.textContent = `Showing saved data · refreshing ${done} / ${todo.length}…`;
     }
   };
   await Promise.all(Array.from({ length: 30 }, worker));
-  nhLoadedKey = key; nhLoading = false;
-  nhRender();
+  // merge: new data wins; a ticker that failed this time keeps its saved bars if it has any
+  Object.entries(fetched).forEach(([tk, d]) => { const t = uni.find(x => x.ticker === tk); nhData[tk] = { ...d, ex: t ? t.exchange : '—' }; });
+  failed.forEach(tk => { if (!nhData[tk] && !nhFailed.includes(tk)) nhFailed.push(tk); });
+  nhFailed = nhFailed.filter(tk => !nhData[tk]);
+  nhLoadedKey = key; nhLoadedAt = Date.now(); nhLoading = false;
+  nhRender(false);
+  const out = {}; Object.entries(nhData).forEach(([tk, d]) => { out[tk] = { arr: d.arr }; });
+  nhCachePut({ ts: nhLoadedAt, data: out, failed: nhFailed });
 }
 
 function nhMarksHTML(sc) {
@@ -16164,7 +16200,7 @@ function nhRender(partial) {
   const pg = document.getElementById('tab-newhighs'), keepY = pg.scrollTop;
   _nhDestroy();
   body.innerHTML = html;
-  if (partial) pg.scrollTop = keepY;
+  pg.scrollTop = keepY;
   const n0 = rows.filter(r => r.sc.n === 0).length;
   if (!partial && rows.length) st.textContent = `${rows.length} scored · ${nhFailed.length} no data · ${n0} at 0/4 · last bar ${new Date((Math.max(...rows.map(r => r.arr[r.arr.length - 1][0])) + NH_SHIFT) * 1000).toISOString().slice(0, 10)}`;
   _nhObserver = new IntersectionObserver(es => es.forEach(e => {
