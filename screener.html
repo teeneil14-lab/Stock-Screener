@@ -5048,6 +5048,7 @@
       <div class="refine-modal-section-label">RECENT NEWS</div>
       <div id="refine-modal-news" class="refine-modal-news">Loading…</div>
     </div>
+    <div class="chart-info-bar" id="refine-modal-infobar" style="overflow-x:auto"></div>
   </div>
 </div>
 
@@ -7685,9 +7686,7 @@ function toggleChartInfoBar() {
   }
 }
 
-function updateChartInfoBar(r) {
-  const bar = document.getElementById('chart-info-bar');
-  if (!bar) return;
+function _cibHTML(r) {
 
   const sc         = r.rankScore ?? r.score;
   const baseScore  = r.score;
@@ -7723,7 +7722,7 @@ function updateChartInfoBar(r) {
   const corrCls = (cv == null || isNaN(cv)) ? 'corr-none'
     : cv >= 0.7 ? 'corr-high' : cv >= 0.3 ? 'corr-med' : cv >= -0.3 ? 'corr-low' : 'corr-neg';
 
-  bar.innerHTML = `
+  return `
     <div style="display:flex;flex-direction:column;min-width:90px">
       <span class="cib-ticker">${r.ticker}</span>
       <span class="cib-name">${r.name || ''}</span>
@@ -7763,7 +7762,13 @@ function updateChartInfoBar(r) {
       <span class="cib-fund-label">Net Income growth</span>
       <span class="cib-fund-val" id="cib-ni-growth-val">…</span>
     </div>
-  `;
+`;
+}
+
+function updateChartInfoBar(r) {
+  const bar = document.getElementById('chart-info-bar');
+  if (!bar) return;
+  bar.innerHTML = _cibHTML(r);
 
   bar.dataset.ticker = r.ticker;
   loadChartInfoBarFundamentals(r.ticker, bar);
@@ -7784,7 +7789,7 @@ function formatGrowthPct(v) {
   return (v >= 0 ? '+' : '') + (v * 100).toFixed(1) + '%';
 }
 
-async function loadChartInfoBarFundamentals(ticker, bar) {
+async function loadChartInfoBarFundamentals(ticker, bar, sfx = '') {
   let data = _fundamentalsCache[ticker];
   if (!data) {
     try {
@@ -7799,8 +7804,8 @@ async function loadChartInfoBarFundamentals(ticker, bar) {
   // The bar may have moved on to a different ticker while this fetch was in flight
   if (!bar || bar.dataset.ticker !== ticker) return;
 
-  const revEl = document.getElementById('cib-rev-growth-val');
-  const niEl  = document.getElementById('cib-ni-growth-val');
+  const revEl = document.getElementById('cib-rev-growth-val' + sfx);
+  const niEl  = document.getElementById('cib-ni-growth-val' + sfx);
   if (revEl) {
     revEl.textContent = formatGrowthPct(data.revenueGrowth);
     revEl.className   = 'cib-fund-val' + (data.revenueGrowth == null ? '' : data.revenueGrowth >= 0 ? ' up' : ' down');
@@ -11429,7 +11434,7 @@ function searchRefineTicker() {
 let _refineModalReqId = 0; // guards against a slow fetch landing after the modal moved on to another ticker
 
 function openRefineTickerModal(ticker) {
-  const row = _refineBuildTickerRows().find(r => r.ticker === ticker);
+  let row; try { row = _refineBuildTickerRows().find(r => r.ticker === ticker); } catch {}
   document.getElementById('refine-modal-ticker').innerHTML =
     `<a href="https://finviz.com/quote.ashx?t=${_refineEscHtml(ticker)}" target="_blank" rel="noopener">${_refineEscHtml(ticker)}</a>`;
   document.getElementById('refine-modal-name').textContent =
@@ -11527,6 +11532,7 @@ function _refineRenderWhyMoving(whyMoving) {
 }
 
 function closeRefineTickerModal() {
+  document.getElementById('refine-modal-infobar').classList.remove('visible');
   document.getElementById('refine-ticker-modal').classList.remove('open');
   document.getElementById('refine-modal-chart').innerHTML = ''; // stop the widget running in the background
   _refineModalReqId++; // invalidate any still-in-flight fetch for the ticker just closed
@@ -16198,6 +16204,33 @@ async function nhLoad(force) {
   nhCachePut(fetched);
 }
 
+// Click on a New Highs card: same popup as Watchlist Check -> Refine, plus the screener's bottom row.
+function nhOpenTicker(tk) {
+  openRefineTickerModal(tk);
+  const bar = document.getElementById('refine-modal-infobar');
+  const d = nhData[tk], scan = (typeof sortedResults !== 'undefined') && sortedResults.find(r => r.ticker === tk);
+  const sfx = '-pop';
+  let html;
+  if (scan) {
+    html = _cibHTML(scan).replace('id="cib-rev-growth-val"', `id="cib-rev-growth-val${sfx}"`).replace('id="cib-ni-growth-val"', `id="cib-ni-growth-val${sfx}"`);
+  } else if (d) {
+    const last = d.arr[d.arr.length - 1], prevC = d.arr.length > 1 ? d.arr[d.arr.length - 2][4] : last[4];
+    const chg = (last[4] / prevC - 1) * 100, col = chg >= 0 ? 'var(--green)' : 'var(--red)';
+    html = `
+      <div style="display:flex;flex-direction:column;min-width:90px"><span class="cib-ticker">${tk}</span><span class="cib-name" style="font-style:italic">not in scan</span></div>
+      <div class="cib-divider"></div>
+      <div style="display:flex;flex-direction:column"><span class="cib-score-num ${d.sc.n >= 3 ? 'score-high' : d.sc.n >= 1 ? 'score-mid' : 'score-low'}">${d.sc.n}/4</span><span class="cib-sector">new highs · ${nhMarksHTML(d.sc)}</span></div>
+      <div class="cib-divider"></div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px"><span class="cib-price">$${last[4].toFixed(2)}</span><span class="cib-change" style="color:${col}">${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%</span></div>
+      <div class="cib-divider"></div>
+      <div class="cib-fund"><span class="cib-fund-label">Revenue growth</span><span class="cib-fund-val" id="cib-rev-growth-val${sfx}">…</span><span class="cib-fund-label">Net Income growth</span><span class="cib-fund-val" id="cib-ni-growth-val${sfx}">…</span></div>`;
+  } else return;
+  bar.innerHTML = html;
+  bar.dataset.ticker = tk;
+  bar.classList.add('visible');
+  loadChartInfoBarFundamentals(tk, bar, sfx);
+}
+
 function nhMarksHTML(sc) {
   return NH_LV.map((l, i) => sc.free[i] ? `<i>+${l}</i>` : sc.hit[i] ? `<b>✓${l}</b>` : sc.near[i] ? `<i>~${l}</i>` : `·${l}`).join(' ');
 }
@@ -16219,7 +16252,7 @@ function nhRender(partial) {
       const idx = _nhRows.push(r) - 1, p = r.sc.pct[0];
       const last = r.arr[r.arr.length - 1], prevC = r.arr.length > 1 ? r.arr[r.arr.length - 2][4] : last[4];
       const chg = (last[4] / prevC - 1) * 100, col = chg >= 0 ? 'var(--green)' : 'var(--red)';
-      html += `<div class="glance-card" onclick="window.open('https://www.tradingview.com/chart/?symbol=${r.ex && r.ex !== '—' ? r.ex + ':' : ''}${r.tk}','_blank')">
+      html += `<div class="glance-card" onclick="nhOpenTicker('${r.tk}')">
         <div class="glance-card-header"><span class="glance-card-ticker">${r.tk}</span>
           <span class="glance-card-score score-${r.sc.n >= 3 ? 'high' : r.sc.n >= 1 ? 'mid' : 'low'}">${r.sc.n}/4${p === null ? '' : ' · ' + (p >= 0 ? '+' : '') + (p * 100).toFixed(1) + '% 52W'}</span></div>
         <div class="nh-marks">${nhMarksHTML(r.sc)}${r.sc.wkPos !== null ? ' · wk ' + Math.round(r.sc.wkPos * 100) + '%' : ''}</div>
