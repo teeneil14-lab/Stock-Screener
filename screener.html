@@ -16111,12 +16111,21 @@ async function nhLoad(force) {
   nhLoading = true;
   _nhDestroy();
   nhData = {}; nhFailed = [];
-  const BATCH = 20;
-  for (let i = 0; i < uni.length; i += BATCH) {
-    st.textContent = `Loading ${Math.min(i + BATCH, uni.length)} / ${uni.length}…`;
-    const got = await Promise.all(uni.slice(i, i + BATCH).map(async t => [t, await nhFetchOne(t.ticker)]));
-    got.forEach(([t, d]) => { if (d) nhData[t.ticker] = { ...d, ex: t.exchange }; else nhFailed.push(t.ticker); });
-  }
+  // Rolling pool of 30 requests (no waiting for a whole batch), and the grid is drawn
+  // as results arrive so the first cards show within seconds; charts only build when visible.
+  let next = 0, done = 0, lastDraw = 0;
+  const draw = () => { lastDraw = done; nhRender(true); st.textContent = `Loading ${done} / ${uni.length}… (list updates as data arrives)`; };
+  const worker = async () => {
+    while (next < uni.length) {
+      const t = uni[next++];
+      const d = await nhFetchOne(t.ticker);
+      if (d) nhData[t.ticker] = { ...d, ex: t.exchange }; else nhFailed.push(t.ticker);
+      done++;
+      st.textContent = `Loading ${done} / ${uni.length}…`;
+      if (done - lastDraw >= (lastDraw < 60 ? 30 : 120)) draw();
+    }
+  };
+  await Promise.all(Array.from({ length: 30 }, worker));
   nhLoadedKey = key; nhLoading = false;
   nhRender();
 }
@@ -16125,7 +16134,7 @@ function nhMarksHTML(sc) {
   return NH_LV.map((l, i) => sc.free[i] ? `<i>+${l}</i>` : sc.hit[i] ? `<b>✓${l}</b>` : sc.near[i] ? `<i>~${l}</i>` : `·${l}`).join(' ');
 }
 
-function nhRender() {
+function nhRender(partial) {
   const body = document.getElementById('nh-body'), st = document.getElementById('nh-status');
   const rows = Object.entries(nhData).map(([tk, d]) => ({ tk, ...d }));
   rows.sort((a, b) => b.sc.n - a.sc.n || b.sc.hits - a.sc.hits || (b.sc.pct[0] ?? -9) - (a.sc.pct[0] ?? -9));
@@ -16152,9 +16161,12 @@ function nhRender() {
     html += '</div>';
   });
   if (nhFailed.length) html += `<div class="nh-sec">NO DATA<span>${nhFailed.length}</span></div><div class="nh-nodata">${nhFailed.join(', ')}</div>`;
+  const keepY = window.scrollY;
+  _nhDestroy();
   body.innerHTML = html;
+  if (partial) window.scrollTo(0, keepY);
   const n0 = rows.filter(r => r.sc.n === 0).length;
-  st.textContent = `${rows.length} scored · ${nhFailed.length} no data · ${n0} at 0/4 · last bar ${new Date((Math.max(...rows.map(r => r.arr[r.arr.length - 1][0])) + NH_SHIFT) * 1000).toISOString().slice(0, 10)}`;
+  if (!partial && rows.length) st.textContent = `${rows.length} scored · ${nhFailed.length} no data · ${n0} at 0/4 · last bar ${new Date((Math.max(...rows.map(r => r.arr[r.arr.length - 1][0])) + NH_SHIFT) * 1000).toISOString().slice(0, 10)}`;
   _nhObserver = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
     const r = _nhRows[+e.target.dataset.idx];
