@@ -5011,6 +5011,7 @@
       <button class="m-tab" id="m-tab-sectors" aria-label="Sector performance" onclick="mGo('sectors')"><svg viewBox="0 0 24 24"><path d="M5 20V11M11 20V4M17 20v-6M2.5 20.5h19"/></svg></button>
       <button class="m-tab" id="m-tab-industries" aria-label="Industry map" onclick="mGo('industries')"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.6"/><rect x="13" y="3" width="8" height="8" rx="1.6"/><rect x="3" y="13" width="8" height="8" rx="1.6"/><rect x="13" y="13" width="8" height="8" rx="1.6"/></svg></button>
       <button class="m-tab" id="m-tab-picks" aria-label="My picks" onclick="mGo('picks')"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button>
+      <button class="m-tab" id="m-tab-newhighs" aria-label="New highs" onclick="mGo('newhighs')"><svg viewBox="0 0 24 24"><path d="M3.5 19.5l3.2-4.2 2.2 2.2 4.4-5.4 2.6 2.3L20 6.2V19.5z" fill="#16a34a" fill-opacity="0.13" stroke="none"/><path d="M3.5 19l3.2-4.2 2.2 2.2 4.4-5.4 2.6 2.3 4-5.6" stroke="#16a34a" stroke-width="2.7"/><circle cx="20.2" cy="6" r="2.5" fill="#16a34a" stroke="none"/></svg></button>
       <button class="m-tab on" id="m-tab-scan" aria-label="Run scan" onclick="mOpenScan()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.3l6 3.7-6 3.7z"/></svg><span class="m-tab-pct" id="m-tab-pct"></span></button>
     </div>
     <div id="m-bar">
@@ -16057,9 +16058,9 @@ const _nhCharts = {};
 let _nhObserver = null, _nhRows = [];
 
 function nhUniverse() {
-  const seen = new Set(), out = [];
+  const seen = new Set(), out = [], src = window.MOBILE_APP ? M.slots : savedWatchlists;   // phone: lists come from the cloud copy
   for (let i = 0; i < 3; i++) {
-    (savedWatchlists[i]?.tickers || []).forEach(t => { if (!seen.has(t.ticker)) { seen.add(t.ticker); out.push(t); } });
+    (src[i]?.tickers || []).forEach(t => { if (!seen.has(t.ticker)) { seen.add(t.ticker); out.push(t); } });
   }
   return out;
 }
@@ -18442,6 +18443,7 @@ const M = { tab: 'scan', drillOn: false, drillItems: [], picksItems: [], picksSh
 function mItems() {
   if (M.drillOn) return M.drillItems;
   if (M.tab === 'picks') return M.picksItems;
+  if (M.tab === 'newhighs') return M.nhItems || [];
   return M.view === 'ph' ? M.phItems : sortedResults;
 }
 
@@ -18665,7 +18667,7 @@ function mLeave() {            // clear whatever page is showing before switchin
 function mSetTab(tab) {
   M.tab = tab;
   const app = document.getElementById('m-app');
-  ['scan', 'sectors', 'industries', 'picks'].forEach(t => {
+  ['scan', 'sectors', 'industries', 'picks', 'newhighs'].forEach(t => {
     document.getElementById('m-tab-' + t).classList.toggle('on', t === tab);
     app.classList.toggle('tab-' + t, t === tab);
   });
@@ -18676,6 +18678,7 @@ function mGo(tab) {
   if (tab === 'sectors') mShowSectors();
   else if (tab === 'industries') mShowIndustries();
   else if (tab === 'picks') mShowPicks();
+  else if (tab === 'newhighs') mShowNewHighs();
   else mShowScan();
 }
 // The 4th button: pops the Run Scan panel up over the tab bar. The ▾ on the panel puts the tab bar back.
@@ -18914,6 +18917,42 @@ function mAppendPicks() {
   if (M.obs) for (let i = from; i < to; i++) M.obs.observe(document.getElementById('m-chart-' + i));
   const more = document.getElementById('m-more');
   if (M.moreObs && more) { M.moreObs.unobserve(more); M.moreObs.observe(more); }   // re-check: still near the bottom? load the next page
+}
+
+// ---- New Highs (same ranking as the desktop New Highs tab; one chart per stock, best first) ----
+async function mShowNewHighs() {
+  const gen = M.gen, list = document.getElementById('m-list');
+  list.innerHTML = '<div class="m-note" id="m-nh-msg">Loading new highs…</div>';
+  for (let n = 0; n < 20 && !nhUniverse().length; n++) { await new Promise(r => setTimeout(r, 250)); if (gen !== M.gen) return; }   // lists may still be arriving
+  if (!nhUniverse().length) { list.innerHTML = '<div class="m-note">No watchlists found — load a .txt on the desktop site first.</div>'; return; }
+  const poll = setInterval(() => {
+    if (gen !== M.gen) { clearInterval(poll); return; }
+    const m = document.getElementById('m-nh-msg'), t = document.getElementById('nh-status').textContent;
+    if (m && t) m.textContent = t;
+  }, 400);
+  try { await nhLoad(false); while (nhLoading && gen === M.gen) await new Promise(r => setTimeout(r, 300)); } catch {}
+  clearInterval(poll);
+  if (gen !== M.gen) return;
+  const topWk = r => r.sc.wkPos !== null && r.sc.wkPos >= NH_WK_TOP;
+  const grp = r => r.sc.n > 0 ? 10 - r.sc.n : (topWk(r) ? 10 : 11);
+  const rows = Object.entries(nhData).map(([tk, d]) => ({ tk, ...d }));
+  rows.sort((a, b) => grp(a) - grp(b) || b.sc.hits - a.sc.hits || (b.sc.pct[0] ?? -9) - (a.sc.pct[0] ?? -9));
+  M.nhItems = rows.map(r => ({
+    _lazy: true, key: 'N|' + r.tk, ticker: r.tk, row: r,
+    getBars: async tf => mTfBars(r.arr.map(v => ({ t: v[0] * 1000, o: v[1], h: v[2], l: v[3], c: v[4] })), tf),
+  }));
+  M.tf = {};
+  const cnt = k => rows.filter(r => r.sc.n === k).length;
+  document.getElementById('m-count').textContent = `${rows.length} · 4/4: ${cnt(4)} · 3/4: ${cnt(3)}`;
+  if (!rows.length) { list.innerHTML = '<div class="m-note">Could not load any data.</div>'; return; }
+  list.innerHTML = M.nhItems.map((it, i) => {
+    const r = it.row, sc = r.sc, cls = sc.n >= 3 ? 'hi' : sc.n >= 1 ? 'mid' : 'lo', p = sc.pct[0];
+    const last = r.arr[r.arr.length - 1], prevC = r.arr.length > 1 ? r.arr[r.arr.length - 2][4] : last[4], chg = (last[4] / prevC - 1) * 100;
+    const marks = NH_LV.map((l, k) => sc.free[k] ? '+' + l : sc.hit[k] ? '✓' + l : sc.near[k] ? '~' + l : '·' + l).join(' ');
+    return mCard(i, `<span class="m-rank">#${i + 1}</span><span class="m-tkr">${mEsc(r.tk)}</span><span class="m-score ${cls}">${sc.n}/4</span>`,
+      `<span>${marks}${p == null ? '' : ' · ' + (p >= 0 ? '+' : '') + (p * 100).toFixed(1) + '% 52W'}</span><span>$${last[4].toFixed(2)} <b style="color:${chg >= 0 ? 'var(--green)' : 'var(--red)'}">${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%</b></span>`);
+  }).join('');
+  mObserve();
 }
 
 // ---- PH button: glance view of the PSE "Priority List" (same list as the desktop PH tab) ----
