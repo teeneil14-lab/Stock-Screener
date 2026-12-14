@@ -4628,7 +4628,7 @@
 <div id="us-modal"><div class="box" id="us-modal-box"></div></div>
 
 <!-- TWEEKLY TAB -->
-<div id="tab-newhighs" class="tab-page" style="display:none">
+<div id="tab-newhighs" class="tab-page" style="display:none;overflow-y:auto">
 <style>
   #tab-newhighs .nh-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border);background:var(--bg2);position:sticky;top:0;z-index:5}
   #tab-newhighs .nh-status{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text3)}
@@ -16161,17 +16161,17 @@ function nhRender(partial) {
     html += '</div>';
   });
   if (nhFailed.length) html += `<div class="nh-sec">NO DATA<span>${nhFailed.length}</span></div><div class="nh-nodata">${nhFailed.join(', ')}</div>`;
-  const keepY = window.scrollY;
+  const pg = document.getElementById('tab-newhighs'), keepY = pg.scrollTop;
   _nhDestroy();
   body.innerHTML = html;
-  if (partial) window.scrollTo(0, keepY);
+  if (partial) pg.scrollTop = keepY;
   const n0 = rows.filter(r => r.sc.n === 0).length;
   if (!partial && rows.length) st.textContent = `${rows.length} scored · ${nhFailed.length} no data · ${n0} at 0/4 · last bar ${new Date((Math.max(...rows.map(r => r.arr[r.arr.length - 1][0])) + NH_SHIFT) * 1000).toISOString().slice(0, 10)}`;
   _nhObserver = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
     const r = _nhRows[+e.target.dataset.idx];
     if (r && !_nhCharts[r.tk]) nhBuildChart(e.target, r);
-  }), { rootMargin: '400px 0px' });
+  }), { root: document.getElementById('tab-newhighs'), rootMargin: '400px 0px' });
   _nhRows.forEach((_, i) => { const el = document.getElementById('nh-body-' + i); if (el) _nhObserver.observe(el); });
 }
 
