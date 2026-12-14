@@ -9366,6 +9366,7 @@ function handlePicksTabDblClick() {
 }
 
 function togglePicksTabDropdown() {
+  _floatTabDropdown('picks-tab-dropdown', 'tab-btn-picks');
   document.getElementById('picks-tab-dropdown')?.classList.toggle('open');
 }
 
@@ -10667,6 +10668,14 @@ function switchMarket(mode) {
 let listqaViewMode = 'overview'; // 'overview' | 'refine'
 let _listqaTabClickTimer = null;
 
+// The tab bar scrolls sideways (overflow hidden), which clipped these dropdowns. Pin them to the screen under their button instead.
+function _floatTabDropdown(ddId, btnId) {
+  const dd = document.getElementById(ddId), btn = document.getElementById(btnId);
+  if (!dd || !btn) return;
+  const r = btn.getBoundingClientRect();
+  dd.style.position = 'fixed'; dd.style.top = (r.bottom + 2) + 'px'; dd.style.left = r.left + 'px'; dd.style.marginTop = '0';
+}
+
 function handleListqaTabClick() {
   if (_listqaTabClickTimer) return; // already waiting on a pending single click
   _listqaTabClickTimer = setTimeout(() => {
@@ -10682,6 +10691,7 @@ function handleListqaTabDblClick() {
 }
 
 function toggleListqaTabDropdown() {
+  _floatTabDropdown('listqa-tab-dropdown', 'tab-btn-listqa');
   document.getElementById('listqa-tab-dropdown')?.classList.toggle('open');
 }
 
