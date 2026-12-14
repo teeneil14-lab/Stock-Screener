@@ -1,3 +1,4 @@
+const zlib = require('zlib');
 const http  = require('http');
 const https = require('https');
 const fs    = require('fs');
@@ -906,6 +907,22 @@ async function handlePicksApi(req, res, reqUrl) {
       if (!['0', '1', '2', 'refine'].includes(String(slot))) return send(400, { error: 'bad slot' });
       await sb('DELETE', `watchlists?slot=eq.${encodeURIComponent(String(slot))}`);
       return send(200, { deleted: 1 });
+    }
+
+    // ---- New Highs tab: saved daily bars per ticker (shared across devices) ----
+    if (route === '/api/nh-cache' && req.method === 'GET') {
+      const rows = await sb('GET', 'nh_cache?select=ticker,bars,updated_at&limit=5000');
+      const body = zlib.gzipSync(Buffer.from(JSON.stringify({ rows })));
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Content-Encoding': 'gzip' });
+      return res.end(body);
+    }
+    if (route === '/api/nh-cache/save' && req.method === 'POST') {
+      const { rows } = await readJsonBody(req);
+      if (!Array.isArray(rows)) return send(400, { error: 'bad rows' });
+      const now = new Date().toISOString();
+      const clean = rows.filter(r => r && typeof r.ticker === 'string' && Array.isArray(r.bars)).map(r => ({ ticker: r.ticker.slice(0, 20), bars: r.bars, updated_at: now }));
+      if (clean.length) await sb('POST', 'nh_cache?on_conflict=ticker', clean, { Prefer: 'resolution=merge-duplicates,return=minimal' });
+      return send(200, { saved: clean.length });
     }
 
     return send(404, { error: 'Unknown picks route' });
@@ -1821,7 +1838,7 @@ const server = http.createServer(async (req, res) => {
 
   // ── My Picks cloud backup (Supabase). The browser talks only to these routes;
   // the Supabase secret key stays here on the server.
-  if (reqUrl.pathname.startsWith('/api/picks') || reqUrl.pathname.startsWith('/api/watchlists')) {
+  if (reqUrl.pathname.startsWith('/api/picks') || reqUrl.pathname.startsWith('/api/watchlists') || reqUrl.pathname.startsWith('/api/nh-cache')) {
     return handlePicksApi(req, res, reqUrl);
   }
 

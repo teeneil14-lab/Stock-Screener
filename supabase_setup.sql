@@ -48,3 +48,12 @@ create table if not exists watchlists (
 );
 alter table watchlists enable row level security;
 grant all on table public.watchlists to service_role;
+
+-- New Highs tab: the last ~300 daily bars per ticker, so the tab opens instantly on any device.
+create table if not exists nh_cache (
+  ticker      text primary key,
+  bars        jsonb       not null default '[]',   -- [[time_sec, open, high, low, close], ...]
+  updated_at  timestamptz not null default now()
+);
+alter table nh_cache enable row level security;
+grant all on table public.nh_cache to service_role;
