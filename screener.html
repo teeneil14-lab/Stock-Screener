@@ -16205,29 +16205,66 @@ async function nhLoad(force) {
 }
 
 // Click on a New Highs card: same popup as Watchlist Check -> Refine, plus the screener's bottom row.
-function nhOpenTicker(tk) {
+const _nhScanCache = {};   // ticker -> scored result (same object the screener builds), kept for the session
+let _nhPopReq = 0;
+
+// Runs the screener's own pipeline for ONE ticker (daily + weekly/monthly fetch -> scoreStock ->
+// sector bonus -> preference bonus), ignoring the hard filters so you always get a score.
+// Nothing in the screener's own results is touched.
+async function nhScanTicker(tk) {
+  if (_nhScanCache[tk]) return _nhScanCache[tk];
+  await ensureSPXBars();
+  const dr = await fetchDailyOnly(tk, 'US');
+  if (!dr || dr._noData) return null;
+  const sd = await fetchWeeklyMonthlyData(tk, dr, 'US');
+  if (!sd) return null;
+  const [secMap, rank] = await Promise.all([
+    fetchAllTickerSectors([tk]),
+    Object.keys(sectorRankMap).length ? Promise.resolve(sectorRankMap) : buildSectorRankMap().catch(() => ({})),
+  ]);
+  if (!Object.keys(sectorRankMap).length) sectorRankMap = rank;
+  const setup = currentSetup;
+  const scored = scoreStock(sd, setup);
+  const sectorName = secMap[tk] || '';
+  const sectorBonus = rank[sectorName] || 0;
+  if (sectorBonus > 0) scored.tags.unshift({ label: `+${sectorBonus} SECTOR`, cls: 'sector-bonus' });
+  let rankScore = scored.score + sectorBonus + (scored.bonusScore || 0);
+  const tickerRets = portfolioReturns ? getTickerReturns(sd.daily) : null;
+  const corrCoeff = (portfolioReturns && tickerRets) ? pearsonCorr(tickerRets, portfolioReturns.slice(0, tickerRets.length)) : null;
+  const r = { ticker: tk, ...sd, ...scored, sectorBonus, sectorName, rankScore, corrCoeff, ytdPct: calcStockYtd(sd.daily) };
+  // preference bonus (same maths as computeAllSimilarityBonuses, for this one result)
+  const profile = getStarredProfile(setup);
+  if (profile) {
+    const ids = SETUPS[setup].criteria.map(c => c.id), vec = {};
+    ids.forEach(id => { vec[id] = r.criteriaScores?.[id]?.raw ?? 0; });
+    const bonus = prefBonusFromSim(cosineSimilarity(vec, profile, ids));
+    r.prefBonus = bonus; r.rankScore = r.score + sectorBonus + (r.bonusScore || 0) + bonus;
+    r.tags = r.tags.filter(t => t.cls !== 'pref');
+    if (bonus > 0) r.tags.unshift({ label: `★ +${bonus} MATCH`, cls: 'pref' });
+  }
+  // which hard filter the screener would have removed it with (shown as a note only)
+  r._wouldFilter = !dr.above_ema50 ? 'Below daily EMA50' : (dr.avg_vol_30 || 0) < 500000 ? 'Avg vol < 500K'
+    : dr.touching_lower_bb ? 'Touching lower BB' : dr.bb_widest_6m ? 'BB widest in 6 months' : dr.below_bb_midline ? 'Close below BB midline'
+    : sd.had_weekly_crash ? 'Weekly crash (−20%+)' : sd.above_upper_bb ? 'Extended above upper BB' : '';
+  _nhScanCache[tk] = r;
+  return r;
+}
+
+// Click on a New Highs card: same popup as Watchlist Check -> Refine, with the screener's bottom row,
+// built by scoring this ticker through the screener's own logic.
+async function nhOpenTicker(tk) {
   openRefineTickerModal(tk);
-  const bar = document.getElementById('refine-modal-infobar');
-  const d = nhData[tk], scan = (typeof sortedResults !== 'undefined') && sortedResults.find(r => r.ticker === tk);
-  const sfx = '-pop';
-  let html;
-  if (scan) {
-    html = _cibHTML(scan).replace('id="cib-rev-growth-val"', `id="cib-rev-growth-val${sfx}"`).replace('id="cib-ni-growth-val"', `id="cib-ni-growth-val${sfx}"`);
-  } else if (d) {
-    const last = d.arr[d.arr.length - 1], prevC = d.arr.length > 1 ? d.arr[d.arr.length - 2][4] : last[4];
-    const chg = (last[4] / prevC - 1) * 100, col = chg >= 0 ? 'var(--green)' : 'var(--red)';
-    html = `
-      <div style="display:flex;flex-direction:column;min-width:90px"><span class="cib-ticker">${tk}</span><span class="cib-name" style="font-style:italic">not in scan</span></div>
-      <div class="cib-divider"></div>
-      <div style="display:flex;flex-direction:column"><span class="cib-score-num ${d.sc.n >= 3 ? 'score-high' : d.sc.n >= 1 ? 'score-mid' : 'score-low'}">${d.sc.n}/4</span><span class="cib-sector">new highs · ${nhMarksHTML(d.sc)}</span></div>
-      <div class="cib-divider"></div>
-      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px"><span class="cib-price">$${last[4].toFixed(2)}</span><span class="cib-change" style="color:${col}">${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%</span></div>
-      <div class="cib-divider"></div>
-      <div class="cib-fund"><span class="cib-fund-label">Revenue growth</span><span class="cib-fund-val" id="cib-rev-growth-val${sfx}">…</span><span class="cib-fund-label">Net Income growth</span><span class="cib-fund-val" id="cib-ni-growth-val${sfx}">…</span></div>`;
-  } else return;
-  bar.innerHTML = html;
+  const bar = document.getElementById('refine-modal-infobar'), req = ++_nhPopReq, sfx = '-pop';
   bar.dataset.ticker = tk;
   bar.classList.add('visible');
+  bar.innerHTML = `<span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text3)">${tk} · scoring…</span>`;
+  let r = null;
+  try { r = await nhScanTicker(tk); } catch (e) { console.warn('[new highs] scan failed', tk, e); }
+  if (req !== _nhPopReq || bar.dataset.ticker !== tk) return;   // popup moved on
+  if (!r) { bar.innerHTML = `<span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text3)">${tk} · could not score (no data)</span>`; return; }
+  let html = _cibHTML(r).replace('id="cib-rev-growth-val"', `id="cib-rev-growth-val${sfx}"`).replace('id="cib-ni-growth-val"', `id="cib-ni-growth-val${sfx}"`);
+  if (r._wouldFilter) html = html.replace('<div class="cib-divider"></div>', `<span class="cib-sector" style="color:var(--amber);margin-left:10px;white-space:normal;max-width:70px;line-height:1.2" title="The screener would drop this ticker with this filter">⚠ ${r._wouldFilter}</span><div class="cib-divider"></div>`);
+  bar.innerHTML = html;
   loadChartInfoBarFundamentals(tk, bar, sfx);
 }
 
