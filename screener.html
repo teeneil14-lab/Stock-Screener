@@ -4069,6 +4069,7 @@
   </div>
   <button class="tab-btn" id="tab-btn-tweekly" onclick="switchTab('tweekly')">Tweekly</button>
   <button class="tab-btn" id="tab-btn-ussizing" onclick="switchTab('ussizing')">US sizing</button>
+  <button class="tab-btn" id="tab-btn-newhighs" onclick="switchTab('newhighs')">New Highs</button>
   <button class="tab-btn" id="tab-btn-timeline" onclick="switchTab('timeline')">Market Timeline</button>
   <div class="listqa-tab-wrap" id="listqa-tab-wrap">
     <button class="tab-btn" id="tab-btn-listqa" onclick="handleListqaTabClick()" ondblclick="handleListqaTabDblClick()" title="Click: choose a view · Double-click: open Watchlist Check">Watchlist Check</button>
@@ -4627,6 +4628,28 @@
 <div id="us-modal"><div class="box" id="us-modal-box"></div></div>
 
 <!-- TWEEKLY TAB -->
+<div id="tab-newhighs" class="tab-page" style="display:none">
+<style>
+  #tab-newhighs .nh-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border);background:var(--bg2);position:sticky;top:0;z-index:5}
+  #tab-newhighs .nh-status{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text3)}
+  #tab-newhighs .nh-grp{display:flex;gap:3px;align-items:center}
+  #tab-newhighs .nh-body{padding:12px 14px}
+  #tab-newhighs .nh-sec{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--text2);margin:18px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--accent)}
+  #tab-newhighs .nh-sec span{font-weight:400;color:var(--text3);margin-left:8px}
+  #tab-newhighs .nh-marks{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text3);padding:2px 8px;border-bottom:1px solid var(--border);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #tab-newhighs .nh-marks b{color:var(--accent)} #tab-newhighs .nh-marks i{font-style:normal;color:var(--amber)}
+  #tab-newhighs .nh-nodata{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text3);line-height:1.8}
+</style>
+  <div class="nh-bar">
+    <button class="view-btn" onclick="nhLoad(true)">REFRESH</button>
+    <div class="nh-grp"><button class="view-btn" id="nh-tf-D" onclick="nhSetTF('D')">D</button><button class="view-btn active" id="nh-tf-W" onclick="nhSetTF('W')">W</button><button class="view-btn" id="nh-tf-M" onclick="nhSetTF('M')">M</button></div>
+    <div class="nh-grp"><button class="view-btn" id="nh-rg-3M" onclick="nhSetRange('3M')">3M</button><button class="view-btn" id="nh-rg-6M" onclick="nhSetRange('6M')">6M</button><button class="view-btn active" id="nh-rg-12M" onclick="nhSetRange('12M')">1Y</button></div>
+    <div class="nh-grp" id="nh-cols"></div>
+    <span class="nh-status" id="nh-status">Open the tab to load.</span>
+  </div>
+  <div class="nh-body" id="nh-body"></div>
+</div>
+
 <div id="tab-tweekly" class="tab-page" style="display:none">
   <div class="tweekly-page">
     <div class="tweekly-toolbar">
@@ -10492,13 +10515,14 @@ let _tweeklyMOChart    = null;
 let _tweeklyMOChartRO  = null;
 
 function switchTab(tab) {
-  ['screener','sectors','imap','picks','tweekly','ussizing','timeline','listqa','psedaily','marketperf','prioritylist','fundamentals'].forEach(t => {
+  ['screener','sectors','imap','picks','tweekly','ussizing','newhighs','timeline','listqa','psedaily','marketperf','prioritylist','fundamentals'].forEach(t => {
     const page = document.getElementById(`tab-${t}`);
     const btn  = document.getElementById(`tab-btn-${t}`);
     if (page) page.style.display = tab === t ? '' : 'none';
     if (btn)  btn.classList.toggle('active', tab === t);
   });
   if (tab === 'ussizing') usInit();
+  if (tab === 'newhighs' && marketMode !== 'PH') nhLoad(false);
   if (tab === 'sectors'   && !sectorsLoaded   && marketMode !== 'PH') loadSectors();
   if (tab === 'imap'      && !imapLoaded      && marketMode !== 'PH') loadIndustryMap(false);
   if (tab === 'tweekly'   && !tweeklyLoaded   && marketMode !== 'PH') loadTweekly(false);
@@ -10574,7 +10598,7 @@ function switchMarket(mode) {
   document.getElementById('mkt-lbl-ph').classList.toggle('active', mode === 'PH');
 
   // Show/hide US-only tabs; reset their loaded flags so data re-fetches on next visit
-  ['sectors','imap','tweekly','timeline','listqa'].forEach(t => {
+  ['sectors','imap','tweekly','timeline','listqa','newhighs'].forEach(t => {
     const btn = document.getElementById(`tab-btn-${t}`);
     if (btn) btn.style.display = mode === 'PH' ? 'none' : '';
   });
@@ -10595,6 +10619,7 @@ function switchMarket(mode) {
   tweeklyLoaded     = false;
   mtlLoaded         = false;
   listQaLoaded      = false;
+  nhLoadedKey       = null;
   _mtlDestroyCharts();
   tweeklyYTDLoaded  = false;
   _tweeklyActiveTab = 'weekly';
@@ -15996,6 +16021,217 @@ function _buildGlanceChart(container, r) {
     try { if (_chart) _chart.remove(); } catch {}
   }
 }
+
+// ============================================================
+//  NEW HIGHS TAB — every ticker in the 3 watchlist slots, ranked like /new-high-filter
+// ============================================================
+// Score 0-4 on the latest bar's HIGH: prior 365-day high, prior quarter high, prior month
+// high (these three also count if within 0.5 ATR below), prior Mon-Fri week high (must be
+// cleared outright). New listings get levels they are too young for for free.
+const NH_SHIFT = 6 * 3600, NH_ATR_N = 14, NH_NEAR = 0.5, NH_GRACE = 4 * 86400, NH_WK_TOP = 0.75;
+const NH_NEAR_LEVELS = [true, true, true, false];
+const NH_LV = ['52W', 'Q', 'M', 'W'];
+let nhLoadedKey = null, nhLoading = false, nhData = {}, nhFailed = [], nhTF = 'W', nhRange = '12M', nhCols = 4;
+const _nhCharts = {};
+let _nhObserver = null, _nhRows = [];
+
+function nhUniverse() {
+  const seen = new Set(), out = [];
+  for (let i = 0; i < 3; i++) {
+    (savedWatchlists[i]?.tickers || []).forEach(t => { if (!seen.has(t.ticker)) { seen.add(t.ticker); out.push(t); } });
+  }
+  return out;
+}
+
+// arr = [[tSec, o, h, l, c], ...] oldest -> newest
+function nhScore(arr) {
+  const L = arr[arr.length - 1], prev = arr.slice(0, -1);
+  const t = L[0], d = new Date((t + NH_SHIFT) * 1000);
+  const y = d.getUTCFullYear(), mo = d.getUTCMonth(), q = Math.floor(mo / 3);
+  const pq = q === 0 ? [y - 1, 3] : [y, q - 1];
+  const pm = mo === 0 ? [y - 1, 11] : [y, mo - 1];
+  const wkStart = Date.UTC(y, mo, d.getUTCDate() - ((d.getUTCDay() + 6) % 7)) / 1000;
+  const mx = f => { let m = -Infinity; for (const v of prev) { const dd = new Date((v[0] + NH_SHIFT) * 1000); if (f(dd, v[0] + NH_SHIFT)) m = Math.max(m, v[2]); } return m; };
+  const refs = [
+    mx((dd, ts) => ts >= t + NH_SHIFT - 365 * 86400),
+    mx(dd => dd.getUTCFullYear() === pq[0] && Math.floor(dd.getUTCMonth() / 3) === pq[1]),
+    mx(dd => dd.getUTCFullYear() === pm[0] && dd.getUTCMonth() === pm[1]),
+    mx((dd, ts) => ts >= wkStart - 7 * 86400 && ts < wkStart),
+  ];
+  const hi = L[2];
+  const pct = refs.map(x => (isFinite(x) ? hi / x - 1 : null));
+  const trs = [];
+  for (let i = Math.max(1, prev.length - NH_ATR_N); i < prev.length; i++) {
+    const h = prev[i][2], l = prev[i][3], pc = prev[i - 1][4];
+    trs.push(Math.max(h - l, Math.abs(h - pc), Math.abs(l - pc)));
+  }
+  const atr = trs.length ? trs.reduce((a, b) => a + b, 0) / trs.length : null;
+  const firstTs = arr[0][0] + NH_SHIFT;
+  const starts = [t + NH_SHIFT - 365 * 86400, Date.UTC(pq[0], pq[1] * 3, 1) / 1000, Date.UTC(pm[0], pm[1], 1) / 1000, wkStart - 7 * 86400];
+  const free = starts.map(s0 => firstTs > s0 + NH_GRACE);
+  const hit = refs.map((x, i) => !free[i] && isFinite(x) && hi > x);
+  const near = refs.map((x, i) => NH_NEAR_LEVELS[i] && !free[i] && !hit[i] && isFinite(x) && atr !== null && hi >= x - NH_NEAR * atr);
+  const hits = hit.filter(Boolean).length;
+  const wkBars = arr.filter(v => v[0] + NH_SHIFT >= wkStart);
+  const wkH = Math.max(...wkBars.map(v => v[2])), wkL = Math.min(...wkBars.map(v => v[3]));
+  const wkPos = wkH > wkL ? (L[4] - wkL) / (wkH - wkL) : null;
+  return { hit, near, free, hits, pct, wkPos, n: hits + near.filter(Boolean).length + free.filter(Boolean).length };
+}
+
+async function nhFetchOne(ticker) {
+  try {
+    const res = await fetch(`/api/yf?ticker=${encodeURIComponent(ticker)}&range=2y&interval=1d`);
+    const json = await res.json();
+    const r = json?.chart?.result?.[0];
+    if (!r) return null;
+    const q = r.indicators.quote[0], ts = r.timestamp || [];
+    const live = r.meta?.regularMarketPrice;
+    const seen = new Set(), arr = [];
+    for (let i = 0; i < ts.length; i++) {
+      let c = q.close[i];
+      if (c == null && i === ts.length - 1 && typeof live === 'number') c = live; // today's forming bar
+      if (c == null || q.high[i] == null || q.low[i] == null) continue;
+      const day = new Date((ts[i] + NH_SHIFT) * 1000).toISOString().slice(0, 10);
+      if (seen.has(day)) arr.pop();   // Yahoo sometimes repeats the last day; keep the newest
+      seen.add(day);
+      arr.push([ts[i], q.open[i] ?? c, Math.max(q.high[i], c), Math.min(q.low[i], c), c]);
+    }
+    if (arr.length < 2) return null;
+    return { arr, sc: nhScore(arr) };
+  } catch { return null; }
+}
+
+async function nhLoad(force) {
+  const uni = nhUniverse();
+  const key = uni.map(t => t.ticker).join(',');
+  const body = document.getElementById('nh-body'), st = document.getElementById('nh-status');
+  if (nhLoading) return;
+  if (!uni.length) { body.innerHTML = '<div class="nh-nodata">No tickers yet. Load a .txt file into a watchlist slot on the Screener tab first.</div>'; st.textContent = ''; return; }
+  if (!force && nhLoadedKey === key) return;
+  nhLoading = true;
+  _nhDestroy();
+  nhData = {}; nhFailed = [];
+  const BATCH = 20;
+  for (let i = 0; i < uni.length; i += BATCH) {
+    st.textContent = `Loading ${Math.min(i + BATCH, uni.length)} / ${uni.length}…`;
+    const got = await Promise.all(uni.slice(i, i + BATCH).map(async t => [t, await nhFetchOne(t.ticker)]));
+    got.forEach(([t, d]) => { if (d) nhData[t.ticker] = { ...d, ex: t.exchange }; else nhFailed.push(t.ticker); });
+  }
+  nhLoadedKey = key; nhLoading = false;
+  nhRender();
+}
+
+function nhMarksHTML(sc) {
+  return NH_LV.map((l, i) => sc.free[i] ? `<i>+${l}</i>` : sc.hit[i] ? `<b>✓${l}</b>` : sc.near[i] ? `<i>~${l}</i>` : `·${l}`).join(' ');
+}
+
+function nhRender() {
+  const body = document.getElementById('nh-body'), st = document.getElementById('nh-status');
+  const rows = Object.entries(nhData).map(([tk, d]) => ({ tk, ...d }));
+  rows.sort((a, b) => b.sc.n - a.sc.n || b.sc.hits - a.sc.hits || (b.sc.pct[0] ?? -9) - (a.sc.pct[0] ?? -9));
+  const topWk = r => r.sc.wkPos !== null && r.sc.wkPos >= NH_WK_TOP;
+  const secs = [4, 3, 2, 1].map(k => ({ title: `${k}/4 NEW HIGHS`, rows: rows.filter(r => r.sc.n === k) }));
+  secs.push({ title: '0/4 — CLOSING TOP 25% OF WEEK', rows: rows.filter(r => r.sc.n === 0 && topWk(r)) });
+  secs.push({ title: '0/4 — OTHER', rows: rows.filter(r => r.sc.n === 0 && !topWk(r)) });
+  _nhRows = [];
+  let html = '';
+  secs.forEach(sec => {
+    if (!sec.rows.length) return;
+    html += `<div class="nh-sec">${sec.title}<span>${sec.rows.length}</span></div><div class="glance-grid" style="grid-template-columns:repeat(${nhCols},1fr)">`;
+    sec.rows.forEach(r => {
+      const idx = _nhRows.push(r) - 1, p = r.sc.pct[0];
+      const last = r.arr[r.arr.length - 1], prevC = r.arr.length > 1 ? r.arr[r.arr.length - 2][4] : last[4];
+      const chg = (last[4] / prevC - 1) * 100, col = chg >= 0 ? 'var(--green)' : 'var(--red)';
+      html += `<div class="glance-card" onclick="window.open('https://www.tradingview.com/chart/?symbol=${r.ex && r.ex !== '—' ? r.ex + ':' : ''}${r.tk}','_blank')">
+        <div class="glance-card-header"><span class="glance-card-ticker">${r.tk}</span>
+          <span class="glance-card-score score-${r.sc.n >= 3 ? 'high' : r.sc.n >= 1 ? 'mid' : 'low'}">${r.sc.n}/4${p === null ? '' : ' · ' + (p >= 0 ? '+' : '') + (p * 100).toFixed(1) + '% 52W'}</span></div>
+        <div class="nh-marks">${nhMarksHTML(r.sc)}${r.sc.wkPos !== null ? ' · wk ' + Math.round(r.sc.wkPos * 100) + '%' : ''}</div>
+        <div style="display:flex;justify-content:space-between;padding:2px 8px;font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text3)"><span>$${last[4].toFixed(2)}</span><span style="color:${col}">${chg >= 0 ? '+' : ''}${chg.toFixed(2)}%</span></div>
+        <div class="glance-card-body" id="nh-body-${idx}" data-idx="${idx}"></div></div>`;
+    });
+    html += '</div>';
+  });
+  if (nhFailed.length) html += `<div class="nh-sec">NO DATA<span>${nhFailed.length}</span></div><div class="nh-nodata">${nhFailed.join(', ')}</div>`;
+  body.innerHTML = html;
+  const n0 = rows.filter(r => r.sc.n === 0).length;
+  st.textContent = `${rows.length} scored · ${nhFailed.length} no data · ${n0} at 0/4 · last bar ${new Date((Math.max(...rows.map(r => r.arr[r.arr.length - 1][0])) + NH_SHIFT) * 1000).toISOString().slice(0, 10)}`;
+  _nhObserver = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const r = _nhRows[+e.target.dataset.idx];
+    if (r && !_nhCharts[r.tk]) nhBuildChart(e.target, r);
+  }), { rootMargin: '400px 0px' });
+  _nhRows.forEach((_, i) => { const el = document.getElementById('nh-body-' + i); if (el) _nhObserver.observe(el); });
+}
+
+function _nhDestroy() {
+  if (_nhObserver) { _nhObserver.disconnect(); _nhObserver = null; }
+  Object.keys(_nhCharts).forEach(k => { try { _nhCharts[k].remove(); } catch {} delete _nhCharts[k]; });
+}
+
+function nhResample(daily, tf) {
+  const buckets = new Map();
+  for (const b of daily) {
+    const d = new Date((b.t + NH_SHIFT) * 1000);
+    const key = tf === 'M' ? Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1)
+      : Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+    const x = buckets.get(key);
+    if (!x) buckets.set(key, { t: b.t, o: b.o, h: b.h, l: b.l, c: b.c });
+    else { x.h = Math.max(x.h, b.h); x.l = Math.min(x.l, b.l); x.c = b.c; }
+  }
+  return [...buckets.values()];
+}
+
+function nhBuildChart(container, r) {
+  let all = r.arr.map(v => ({ t: v[0], o: v[1], h: v[2], l: v[3], c: v[4] }));
+  if (nhTF !== 'D') all = nhResample(all, nhTF);
+  const N = { D: { '3M': 63, '6M': 126, '12M': 252 }, W: { '3M': 13, '6M': 26, '12M': 52 }, M: { '3M': 4, '6M': 7, '12M': 13 } }[nhTF][nhRange];
+  const bars = all.slice(-N);
+  if (bars.length < 3) return;
+  const vis = new Set(bars.map(b => b.t));
+  const closes = all.map(b => b.c), up = [], mid = [], lo = [];
+  for (let i = 19; i < all.length; i++) {
+    if (!vis.has(all[i].t)) continue;
+    const sl = closes.slice(i - 19, i + 1), m = sl.reduce((a, b) => a + b, 0) / 20;
+    const sd = Math.sqrt(sl.reduce((a, b) => a + (b - m) ** 2, 0) / 20);
+    up.push({ time: all[i].t, value: m + 2 * sd }); mid.push({ time: all[i].t, value: m }); lo.push({ time: all[i].t, value: m - 2 * sd });
+  }
+  let chart;
+  try {
+    chart = LightweightCharts.createChart(container, {
+      autoSize: true,
+      layout: { background: { color: '#ffffff' }, textColor: '#6b7280' },
+      grid: { vertLines: { color: '#f5f5f5' }, horzLines: { color: '#f5f5f5' } },
+      rightPriceScale: { visible: false, scaleMargins: { top: 0.03, bottom: 0.03 } },
+      leftPriceScale: { visible: false }, timeScale: { visible: false },
+      crosshair: { mode: LightweightCharts.CrosshairMode.None }, handleScroll: false, handleScale: false,
+    });
+    const cs = chart.addCandlestickSeries({ upColor: '#0a7c4e', downColor: '#c82828', borderUpColor: '#0a7c4e', borderDownColor: '#c82828', wickUpColor: '#0a7c4e', wickDownColor: '#c82828' });
+    cs.setData(bars.map(b => ({ time: b.t, open: b.o, high: b.h, low: b.l, close: b.c })));
+    const bs = { lineWidth: 1, priceLineVisible: false, lastValueVisible: false };
+    chart.addLineSeries({ ...bs, color: 'rgba(99,132,199,0.55)' }).setData(up);
+    chart.addLineSeries({ ...bs, color: 'rgba(150,150,150,0.45)', lineStyle: 2 }).setData(mid);
+    chart.addLineSeries({ ...bs, color: 'rgba(99,132,199,0.55)' }).setData(lo);
+    chart.timeScale().fitContent();
+    _nhCharts[r.tk] = chart;
+  } catch { try { if (chart) chart.remove(); } catch {} }
+}
+
+function _nhRebuildCharts() {
+  Object.keys(_nhCharts).forEach(k => { try { _nhCharts[k].remove(); } catch {} delete _nhCharts[k]; });
+  _nhRows.forEach((_, i) => { const el = document.getElementById('nh-body-' + i); if (el) { el.innerHTML = ''; if (_nhObserver) { _nhObserver.unobserve(el); _nhObserver.observe(el); } } });
+}
+function nhSetTF(tf) { nhTF = tf; ['D', 'W', 'M'].forEach(t => document.getElementById('nh-tf-' + t).classList.toggle('active', t === tf)); _nhRebuildCharts(); }
+function nhSetRange(r) { nhRange = r; ['3M', '6M', '12M'].forEach(t => document.getElementById('nh-rg-' + t).classList.toggle('active', t === r)); _nhRebuildCharts(); }
+function nhSetCols(n) {
+  nhCols = n;
+  document.querySelectorAll('#nh-cols .view-btn').forEach(b => b.classList.toggle('active', +b.dataset.n === n));
+  document.querySelectorAll('#nh-body .glance-grid').forEach(g => g.style.gridTemplateColumns = `repeat(${n},1fr)`);
+  _nhRebuildCharts();
+}
+(function nhInitCols() {
+  const el = document.getElementById('nh-cols');
+  if (el) el.innerHTML = [2, 3, 4, 5, 6].map(n => `<button class="view-btn${n === nhCols ? ' active' : ''}" data-n="${n}" onclick="nhSetCols(${n})">${n}</button>`).join('');
+})();
 
 // ============================================================
 //  SECTOR GLANCE OVERLAY
