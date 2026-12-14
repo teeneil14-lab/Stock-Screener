@@ -19220,6 +19220,7 @@ function usAddIndicators(data) {
   }
 }
 
+function usAlpha(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
 function usUpdateLines() {
   const t = usCur();
   if (!usSeries || !t) return;
@@ -19234,7 +19235,7 @@ function usUpdateLines() {
     C: SH ? 'Sizing 1 (BB low)' : 'Sizing 1 (BB)', G: SH ? 'Sizing 2 (3W high)' : 'Sizing 2 (3W low)', H: `Target · RRR ${usF(c.P, 2)}`,
   };
   US_LINES.forEach(ln => {
-    const opts = { price: vals[ln.k], title: '', color: ln.color, lineWidth: ln.drag ? 1.5 : 0.75, lineStyle: ln.style, axisLabelVisible: true };
+    const opts = { price: vals[ln.k], title: '', color: usAlpha(ln.color, 0.6), lineWidth: ln.drag ? 1.5 : 0.75, lineStyle: ln.style, axisLabelVisible: true };
     if (usLineObjs[ln.k]) usLineObjs[ln.k].applyOptions(opts);
     else usLineObjs[ln.k] = usSeries.createPriceLine(opts);
   });
