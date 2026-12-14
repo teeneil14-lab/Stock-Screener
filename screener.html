@@ -16094,9 +16094,9 @@ function nhScore(arr) {
   return { hit, near, free, hits, pct, wkPos, n: hits + near.filter(Boolean).length + free.filter(Boolean).length };
 }
 
-async function nhFetchOne(ticker) {
+async function nhFetchOne(ticker, range = '2y') {
   try {
-    const res = await fetch(`/api/yf?ticker=${encodeURIComponent(ticker)}&range=2y&interval=1d`);
+    const res = await fetch(`/api/yf?ticker=${encodeURIComponent(ticker)}&range=${range}&interval=1d`);
     const json = await res.json();
     const r = json?.chart?.result?.[0];
     if (!r) return null;
@@ -16159,13 +16159,25 @@ async function nhCachePut(fetched) {
   try { const db = await nhDB(); const data = {}; Object.entries(nhData).forEach(([tk, d]) => { data[tk] = { arr: nhTrim(d.arr) }; }); db.transaction('kv', 'readwrite').objectStore('kv').put({ ts: Date.now(), data }, 'bars'); } catch {}
 }
 
+// A saved ticker is "fresh" if nothing new can have happened since it was saved:
+// market closed and saved after the last close, or market open and saved < 10 min ago.
+function nhIsFresh(ts) {
+  const now = new Date(), d = now.getUTCDay(), mins = now.getUTCHours() * 60 + now.getUTCMinutes();
+  const open = d >= 1 && d <= 5 && mins >= 13 * 60 + 30 && mins < 21 * 60;       // ~US regular session, UTC
+  if (open) return Date.now() - ts < NH_FRESH_MS;
+  const lc = new Date(now); lc.setUTCHours(21, 0, 0, 0);                         // last close = most recent weekday 21:00 UTC
+  if (now < lc || d === 0 || d === 6) lc.setUTCDate(lc.getUTCDate() - 1);
+  while (lc.getUTCDay() === 0 || lc.getUTCDay() === 6) lc.setUTCDate(lc.getUTCDate() - 1);
+  return ts > lc.getTime();
+}
+
 async function nhLoad(force) {
   const uni = nhUniverse();
   const key = uni.map(t => t.ticker).join(',');
   const body = document.getElementById('nh-body'), st = document.getElementById('nh-status');
   if (nhLoading) return;
   if (!uni.length) { body.innerHTML = '<div class="nh-nodata">No tickers yet. Load a .txt file into a watchlist slot on the Screener tab first.</div>'; st.textContent = ''; return; }
-  if (!force && nhLoadedKey === key && Date.now() - nhLoadedAt < NH_FRESH_MS) return;
+  if (!force && nhLoadedKey === key && nhIsFresh(nhLoadedAt)) return;
   nhLoading = true;
   let todo = uni, shown = false;
   const saved = force ? null : await nhCacheGet();
@@ -16174,7 +16186,7 @@ async function nhLoad(force) {
     nhFailed = [];
     if (Object.keys(nhData).length) {
       nhRender(true); shown = true;
-      todo = uni.filter(t => !saved[t.ticker] || Date.now() - saved[t.ticker].ts > NH_FRESH_MS);
+      todo = uni.filter(t => !saved[t.ticker] || !nhIsFresh(saved[t.ticker].ts));
       if (!todo.length) { nhRender(false); nhLoadedKey = key; nhLoadedAt = Date.now(); nhLoading = false; return; }
       st.textContent = `Showing saved data · refreshing ${todo.length}…`;
     }
@@ -16185,7 +16197,12 @@ async function nhLoad(force) {
   const worker = async () => {
     while (next < todo.length) {
       const t = todo[next++];
-      const d = await nhFetchOne(t.ticker);
+      const old = saved && saved[t.ticker];
+      let d = await nhFetchOne(t.ticker, old ? '3mo' : '2y');   // saved ticker: only pull the recent bars and merge
+      if (d && old) {
+        const cut = d.arr[0][0], arr = old.arr.filter(v => v[0] < cut).concat(d.arr);
+        d = { arr, sc: nhScore(arr) };
+      }
       if (d) { fetched[t.ticker] = d; if (!shown) nhData[t.ticker] = { ...d, ex: t.exchange }; } else failed.push(t.ticker);
       done++;
       if (!shown) {
