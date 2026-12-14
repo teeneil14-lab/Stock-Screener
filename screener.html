@@ -16276,6 +16276,11 @@ async function nhOpenTicker(tk) {
   bar.classList.add('visible');
   bar.innerHTML = `<span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text3)">${tk} · scoring…</span>`;
   let r = null;
+  // Let the chart, description and news load first: wait for the Finviz reply (max 5s) before scoring starts,
+  // so the scoring requests don't queue ahead of them.
+  const t0 = Date.now();
+  while (req === _nhPopReq && Date.now() - t0 < 5000 && document.getElementById('refine-modal-desc').textContent === 'Loading…') await new Promise(r => setTimeout(r, 100));
+  if (req !== _nhPopReq) return;
   try { r = await nhScanTicker(tk); } catch (e) { console.warn('[new highs] scan failed', tk, e); }
   if (req !== _nhPopReq || bar.dataset.ticker !== tk) return;   // popup moved on
   if (!r) { bar.innerHTML = `<span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text3)">${tk} · could not score (no data)</span>`; return; }
