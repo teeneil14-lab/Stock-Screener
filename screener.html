@@ -16289,8 +16289,7 @@ async function nhOpenTicker(tk) {
   try { r = await nhScanTicker(tk); } catch (e) { console.warn('[new highs] scan failed', tk, e); }
   if (req !== _nhPopReq || bar.dataset.ticker !== tk) return;   // popup moved on
   if (!r) { bar.innerHTML = `<span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text3)">${tk} · could not score (no data)</span>`; return; }
-  const HIDE_TAGS = ['SETUP A', 'SETUP B', 'MTH MOMENTUM'];   // not shown in this popup
-  const shown = { ...r, tags: (r.tags || []).filter(t => t.cls !== 'pref' && t.cls !== 'sector-bonus' && !HIDE_TAGS.includes(t.label)) };
+  const shown = { ...r, tags: [] };   // no tags in this popup
   let html = _cibHTML(shown).replace('id="cib-rev-growth-val"', `id="cib-rev-growth-val${sfx}"`).replace('id="cib-ni-growth-val"', `id="cib-ni-growth-val${sfx}"`);
   if (r._wouldFilter) html = html.replace('<div class="cib-divider"></div>', `<span class="cib-sector" style="color:var(--amber);margin-left:10px;white-space:normal;max-width:70px;line-height:1.2" title="The screener would drop this ticker with this filter">⚠ ${r._wouldFilter}</span><div class="cib-divider"></div>`);
   bar.innerHTML = html;
