@@ -8263,7 +8263,17 @@ function loadChart(stock) {
       '6M':  { D: '7M',  W: '18M', M: '84M'  },
       '12M': { D: '13M', W: '30M', M: '150M' },
     };
-    const rg = (TV_RANGE[chartRange] || TV_RANGE['6M'])[iv];
+    let rg = (TV_RANGE[chartRange] || TV_RANGE['6M'])[iv];
+    // Newer listings: don't ask for more history than exists (it leaves the
+    // candles bunched up with a big empty gap). Cap to the bars we have.
+    const histBars = { M: stock.monthly, W: stock.weekly, D: stock.daily }[iv];
+    if (rg && Array.isArray(histBars) && histBars.length > 0) {
+      const perMonth = { M: 1, W: 4.35, D: 21 }[iv];
+      const maxMonths = Math.ceil(histBars.length / perMonth) + 2;
+      let m = Math.min(parseInt(rg, 10), maxMonths);
+      if (m === 12 || m === 60 || m === 6 || m === 3 || m === 1) m += 1;   // avoid TradingView's standard ranges (they change bar size)
+      rg = m + 'M';
+    }
     if (rg && (iv === 'D' || intervals.length > 1)) tvConfig.range = rg;
     script.innerHTML = JSON.stringify(tvConfig);
     body.querySelector('.tradingview-widget-container').appendChild(script);
