@@ -3005,6 +3005,13 @@
     border-right: 1px solid var(--border);
   }
   .tv-panel:last-child { border-right: none; }
+  .tv-panel { min-height: 0; }
+  /* Stacked (rows) layout, chosen automatically when it fits the pane better */
+  .tv-widget-wrap.stack { flex-direction: column; }
+  .tv-widget-wrap.stack > .tv-panel { border-right: none; border-bottom: 1px solid var(--border); }
+  .tv-widget-wrap.stack > .tv-panel:last-child { border-bottom: none; }
+  .tv-panel-body .tradingview-widget-container__widget { height: 100% !important; }
+  .tv-panel-body .tradingview-widget-copyright { display: none; }
   .tv-panel-label {
     font-family: 'Inter', sans-serif;
     font-size: 9px;
@@ -8119,6 +8126,7 @@ async function loadPSEChart(stock) {
   });
 
   wrap.appendChild(container);
+  fitChartLayout();
   // Two rAFs: first lets the browser schedule a layout pass, second confirms it's done.
   await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 
@@ -8206,7 +8214,7 @@ function loadChart(stock) {
     body.style.cssText = 'flex:1;min-height:0;position:relative;';
     body.innerHTML = `
       <div class="tradingview-widget-container" style="position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;">
-        <div class="tradingview-widget-container__widget" style="height:calc(100% - 32px);width:100%"></div>
+        <div class="tradingview-widget-container__widget" style="height:${intervals.length > 1 ? '100%' : 'calc(100% - 32px)'};width:100%"></div>
         <div class="tradingview-widget-copyright">
           <a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank">
             <span style="color:#2962ff">TradingView</span>
@@ -8235,7 +8243,7 @@ function loadChart(stock) {
       gridColor:          "rgba(46,46,46,0.06)",
       allow_symbol_change: true,
       hide_side_toolbar:  true,
-      hide_top_toolbar:   false,
+      hide_top_toolbar:   intervals.length > 1,   // multi-chart: save width/height
       hide_legend:        false,
       hide_volume:        false,
       save_image:         true,
@@ -8251,7 +8259,34 @@ function loadChart(stock) {
     script.innerHTML = JSON.stringify(tvConfig);
     body.querySelector('.tradingview-widget-container').appendChild(script);
   });
+  fitChartLayout();
 }
+
+// Multi-chart layout: pick side-by-side columns or stacked rows, whichever
+// gives each chart the most natural shape (width:height nearest ~1.6) for the
+// current pane size. Only flips flex-direction, so charts never reload.
+function fitChartLayout() {
+  const wrap = document.getElementById('tv-widget-wrap');
+  if (!wrap) return;
+  const targets = [wrap];
+  const pseBox = wrap.firstElementChild;
+  if (pseBox && pseBox.tagName === 'DIV' && pseBox.style.display === 'flex') targets.push(pseBox);
+  const n = wrap.querySelectorAll('.tv-panel').length || (pseBox ? pseBox.children.length : 0);
+  const W = wrap.clientWidth, H = wrap.clientHeight;
+  let stack = false;
+  if (n > 1 && W > 0 && H > 0) {
+    const ideal = Math.log(1.6);
+    const colScore = Math.abs(Math.log((W / n) / H) - ideal);
+    const rowScore = Math.abs(Math.log(W / (H / n)) - ideal);
+    stack = rowScore < colScore && (H / n) >= 170;   // never stack below 170px per chart
+  }
+  wrap.classList.toggle('stack', stack && targets.length === 1);
+  if (targets.length > 1) targets[1].style.flexDirection = stack ? 'column' : 'row';
+}
+(function() {
+  const wrap = document.getElementById('tv-widget-wrap');
+  if (wrap && window.ResizeObserver) new ResizeObserver(() => fitChartLayout()).observe(wrap);
+})();
 
 function setChartMode(mode) {
   chartMode = mode;
