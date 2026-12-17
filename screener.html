@@ -4335,8 +4335,8 @@
             <span style="width:1px;height:14px;background:var(--border2);display:inline-block;margin:0 3px"></span>
             <!-- Range -->
             <button class="view-btn"        id="btn-range-3m"  onclick="setChartRange('3M')"  title="3-month view">3M</button>
-            <button class="view-btn"        id="btn-range-6m"  onclick="setChartRange('6M')"  title="6-month view">6M</button>
-            <button class="view-btn active" id="btn-range-12m" onclick="setChartRange('12M')" title="1-year view">1Y</button>
+            <button class="view-btn active" id="btn-range-6m"  onclick="setChartRange('6M')"  title="6-month view">6M</button>
+            <button class="view-btn" id="btn-range-12m" onclick="setChartRange('12M')" title="1-year view">1Y</button>
             <span style="width:1px;height:14px;background:var(--border2);display:inline-block;margin:0 3px"></span>
             <button class="view-btn" id="btn-toggle-info-bar" onclick="toggleChartInfoBar()" title="Show/hide score bar">INFO</button>
             <button class="view-btn" id="btn-hide-chart" onclick="togglePane('chart')">↓ HIDE CHART</button>
@@ -5232,7 +5232,7 @@ let sidebarVisible = true;
 let panesFlipped   = false;
 let activeCriteriaFilters = new Set();
 let chartMode       = 'D';   // 'D' | 'W' | 'M' | '2x' | '3x'
-let chartRange      = '12M'; // '3M' | '6M' | '12M'
+let chartRange      = '6M';  // '3M' | '6M' | '12M'
 
 // Currency prefix — ₱ in PH mode, $ in US mode
 function priceSym() { return marketMode === 'PH' ? '₱' : '$'; }
@@ -8255,7 +8255,16 @@ function loadChart(stock) {
       compareSymbols:     [],
       studies:            DEFAULT_STUDIES,
     };
-    if (iv === 'D') tvConfig.range = chartRange;
+    // TradingView's standard ranges (6M, 5Y...) force their own bar size, but
+    // non-standard ones (7M, 18M, 84M) keep the interval and just set how many
+    // candles are visible. Tuned so each timeframe shows ~70-120 readable candles.
+    const TV_RANGE = {
+      '3M':  { D: '4M',  W: '9M',  M: '40M'  },
+      '6M':  { D: '7M',  W: '18M', M: '84M'  },
+      '12M': { D: '13M', W: '30M', M: '150M' },
+    };
+    const rg = (TV_RANGE[chartRange] || TV_RANGE['6M'])[iv];
+    if (rg && (iv === 'D' || intervals.length > 1)) tvConfig.range = rg;
     script.innerHTML = JSON.stringify(tvConfig);
     body.querySelector('.tradingview-widget-container').appendChild(script);
   });
@@ -10634,7 +10643,7 @@ function switchMarket(mode) {
   lastChartKey  = '';
 
   // Set default chart range: 3M for PH (shows last ~60 trading days), 12M for US
-  chartRange = mode === 'PH' ? '3M' : '12M';
+  chartRange = mode === 'PH' ? '3M' : '6M';
   ['3M','6M','12M'].forEach(r => {
     const el = document.getElementById('btn-range-' + r.toLowerCase());
     if (el) el.classList.toggle('active', r === chartRange);
