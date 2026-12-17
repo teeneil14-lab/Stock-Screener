@@ -3012,6 +3012,8 @@
   .tv-widget-wrap.stack > .tv-panel:last-child { border-bottom: none; }
   .tv-panel-body .tradingview-widget-container__widget { height: 100% !important; }
   .tv-panel-body .tradingview-widget-copyright { display: none; }
+  /* Always fill the panel (TradingView sizes itself at load time and can end up stale) */
+  .tv-panel-body iframe { width: 100% !important; height: 100% !important; }
   .tv-panel-label {
     font-family: 'Inter', sans-serif;
     font-size: 9px;
@@ -8197,7 +8199,7 @@ function loadChart(stock) {
 
   wrap.innerHTML = '';
 
-  intervals.forEach(iv => {
+  intervals.forEach((iv, idx) => {
     const panel = document.createElement('div');
     panel.className = 'tv-panel';
 
@@ -8276,9 +8278,13 @@ function loadChart(stock) {
     }
     if (rg && (iv === 'D' || intervals.length > 1)) tvConfig.range = rg;
     script.innerHTML = JSON.stringify(tvConfig);
-    body.querySelector('.tradingview-widget-container').appendChild(script);
+    const host = body.querySelector('.tradingview-widget-container');
+    // Stagger the three embeds a little: starting all at once occasionally
+    // leaves one of them sized wrong.
+    setTimeout(() => { if (host.isConnected) host.appendChild(script); }, idx * 250);
   });
   fitChartLayout();
+  nudgeChartsSoon();
 }
 
 // Multi-chart layout: pick side-by-side columns or stacked rows, whichever
@@ -8302,9 +8308,24 @@ function fitChartLayout() {
   wrap.classList.toggle('stack', stack && targets.length === 1);
   if (targets.length > 1) targets[1].style.flexDirection = stack ? 'column' : 'row';
 }
+// Makes each TradingView iframe re-measure itself (a 1px size wiggle fires the
+// resize event inside the widget).
+let _nudgeTimer = null;
+function nudgeCharts() {
+  document.querySelectorAll('#tv-widget-wrap .tv-panel-body iframe').forEach(f => {
+    f.style.setProperty('width', 'calc(100% - 1px)', 'important');
+    requestAnimationFrame(() => f.style.removeProperty('width'));
+  });
+}
+function nudgeChartsSoon() {
+  clearTimeout(_nudgeTimer);
+  _nudgeTimer = setTimeout(nudgeCharts, 400);
+  setTimeout(nudgeCharts, 2500);   // after the embeds have finished loading
+  setTimeout(nudgeCharts, 5000);
+}
 (function() {
   const wrap = document.getElementById('tv-widget-wrap');
-  if (wrap && window.ResizeObserver) new ResizeObserver(() => fitChartLayout()).observe(wrap);
+  if (wrap && window.ResizeObserver) new ResizeObserver(() => { fitChartLayout(); nudgeChartsSoon(); }).observe(wrap);
 })();
 
 function setChartMode(mode) {
