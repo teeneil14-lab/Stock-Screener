@@ -17353,8 +17353,10 @@ async function loadPriorityChart(ticker) {
   try {
     const ckey = `${ticker}|d`;
     if (!_pseBarsCache[ckey]) _pseBarsCache[ckey] = await fetchPSEBars(ticker, 'd');
+    if (ticker !== prlActiveTicker) return;   // user already moved on; don't paint a stale chart over the current one
     renderOHLCChart(canvas, _pseBarsCache[ckey], { maxBars: 252 });
   } catch (e) {
+    if (ticker !== prlActiveTicker) return;
     console.warn(`[Priority list] ${ticker}:`, e.message);
     const parent = canvas.parentElement;
     const W = parent?.offsetWidth  || 300;
