@@ -4660,6 +4660,7 @@
     <div class="nh-grp"><button class="view-btn" id="nh-rg-3M" onclick="nhSetRange('3M')">3M</button><button class="view-btn" id="nh-rg-6M" onclick="nhSetRange('6M')">6M</button><button class="view-btn active" id="nh-rg-12M" onclick="nhSetRange('12M')">1Y</button></div>
     <div class="nh-grp" id="nh-cols"></div>
     <span class="nh-status" id="nh-status">Open the tab to load.</span>
+    <button class="view-btn" id="nh-trend-btn" onclick="nhToggleTrend()" style="margin-left:auto" title="Only names with daily 20 EMA > 50 EMA > 100 EMA">Trending</button>
   </div>
   <div class="nh-body" id="nh-body"></div>
 </div>
@@ -16128,6 +16129,13 @@ function _buildGlanceChart(container, r) {
 const NH_SHIFT = 6 * 3600, NH_ATR_N = 14, NH_NEAR = 0.5, NH_GRACE = 4 * 86400, NH_WK_TOP = 0.75;
 const NH_NEAR_LEVELS = [true, true, true, false];
 const NH_LV = ['52W', 'Q', 'M', 'W'];
+let nhTrend = false;
+function nhIsTrending(arr) {
+  const c = arr.map(v => v[4]);
+  const e20 = calcEMA(c, 20), e50 = calcEMA(c, 50), e100 = calcEMA(c, 100);
+  return e100 > 0 && e20 > e50 && e50 > e100;
+}
+function nhToggleTrend() { nhTrend = !nhTrend; document.getElementById('nh-trend-btn').classList.toggle('active', nhTrend); nhRender(false); }
 let nhLoadedAt = 0, nhLoadedKey = null, nhLoading = false, nhData = {}, nhFailed = [], nhTF = 'W', nhRange = '12M', nhCols = 4;
 const _nhCharts = {};
 let _nhObserver = null, _nhRows = [];
@@ -16378,7 +16386,8 @@ function nhMarksHTML(sc) {
 
 function nhRender(partial) {
   const body = document.getElementById('nh-body'), st = document.getElementById('nh-status');
-  const rows = Object.entries(nhData).map(([tk, d]) => ({ tk, ...d }));
+  let rows = Object.entries(nhData).map(([tk, d]) => ({ tk, ...d }));
+  if (nhTrend) rows = rows.filter(r => nhIsTrending(r.arr));
   rows.sort((a, b) => b.sc.n - a.sc.n || b.sc.hits - a.sc.hits || (b.sc.pct[0] ?? -9) - (a.sc.pct[0] ?? -9));
   const topWk = r => r.sc.wkPos !== null && r.sc.wkPos >= NH_WK_TOP;
   const secs = [4, 3, 2, 1].map(k => ({ title: `${k}/4 NEW HIGHS`, rows: rows.filter(r => r.sc.n === k) }));
@@ -16408,7 +16417,7 @@ function nhRender(partial) {
   body.innerHTML = html;
   pg.scrollTop = keepY;
   const n0 = rows.filter(r => r.sc.n === 0).length;
-  if (!partial && rows.length) st.textContent = `${rows.length} scored · ${nhFailed.length} no data · ${n0} at 0/4 · last bar ${new Date((Math.max(...rows.map(r => r.arr[r.arr.length - 1][0])) + NH_SHIFT) * 1000).toISOString().slice(0, 10)}`;
+  if (!partial && rows.length) st.textContent = `${rows.length} scored · ${nhFailed.length} no data · ${n0} at 0/4${nhTrend ? ' · trending only' : ''} · last bar ${new Date((Math.max(...rows.map(r => r.arr[r.arr.length - 1][0])) + NH_SHIFT) * 1000).toISOString().slice(0, 10)}`;
   _nhObserver = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
     const r = _nhRows[+e.target.dataset.idx];
