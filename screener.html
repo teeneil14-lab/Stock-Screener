@@ -4762,6 +4762,8 @@
       <div class="mtl-toolbar-left">
         <div class="mtl-title">Priority List</div>
         <div class="mtl-updated" id="prl-count">Not loaded</div>
+        <button class="mtl-refresh-btn" onclick="stepPriorityList(-1)" title="Previous (Up arrow)">▲</button>
+        <button class="mtl-refresh-btn" onclick="stepPriorityList(1)" title="Next (Down arrow)">▼</button>
       </div>
       <div class="mtl-toolbar-right">
         <div class="mktperf-filter">
@@ -17324,16 +17326,26 @@ function selectPriorityTicker(ticker, scroll) {
   }
 }
 
-function handlePriorityListKey(e) {
+function stepPriorityList(dir) {
   if (!prlRows.length) return;
+  const idx = prlRows.findIndex(r => r.symbol === prlActiveTicker);
+  const nextIdx = idx < 0 ? 0 : Math.min(Math.max(idx + dir, 0), prlRows.length - 1);
+  selectPriorityTicker(prlRows[nextIdx].symbol, true);
+}
+
+function handlePriorityListKey(e) {
   if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
   e.preventDefault();
-  const idx = prlRows.findIndex(r => r.symbol === prlActiveTicker);
-  const nextIdx = e.key === 'ArrowDown'
-    ? Math.min(idx + 1, prlRows.length - 1)
-    : Math.max(idx - 1, 0);
-  selectPriorityTicker(prlRows[Math.max(nextIdx, 0)].symbol, true);
+  stepPriorityList(e.key === 'ArrowDown' ? 1 : -1);
 }
+
+// Arrow keys work anywhere on the Priority List tab (not only after clicking the list)
+document.addEventListener('keydown', e => {
+  const page = document.getElementById('tab-prioritylist');
+  if (!page || page.style.display === 'none') return;
+  if (e.target.closest && e.target.closest('input, textarea, select, #prl-list')) return;
+  handlePriorityListKey(e);
+});
 
 async function loadPriorityChart(ticker) {
   const canvas = document.getElementById('prl-chart-canvas');
