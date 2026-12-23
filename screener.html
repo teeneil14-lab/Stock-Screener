@@ -2795,6 +2795,11 @@
   ::-webkit-scrollbar { width: 4px; height: 4px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+  /* Results list: wider, always-visible bar so the position in the list is readable */
+  .results::-webkit-scrollbar { width: 10px; }
+  .results::-webkit-scrollbar-track { background: var(--border); }
+  .results::-webkit-scrollbar-thumb { background: var(--text3); border: 2px solid var(--border); border-radius: 5px; min-height: 36px; }
+  .results::-webkit-scrollbar-thumb:hover { background: var(--text2); }
 
   .score-high { color: var(--green); }
   .score-mid  { color: var(--amber); }
