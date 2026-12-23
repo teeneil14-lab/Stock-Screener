@@ -641,8 +641,7 @@ function parseYFBars(body) {
 //   GET  /api/picks/status    -> is Supabase connected? how many picks are stored?
 //   GET  /api/picks           -> every stored pick (with chart data), grouped by setup
 //   POST /api/picks/upsert    -> save/update a batch of picks   { picks: [ {setupId, ticker, starredAt, ...} ] }
-//   POST /api/picks/reconcile -> delete stored picks that were removed in the browser
-//                                { keep: [ {setupId, ticker, starredAt} ] }
+//   POST /api/picks/delete    -> delete the picks removed in the browser { remove: [ {setupId, ticker, starredAt} ] }
 // Accepts the full address (https://xxxx.supabase.co) or just the project ID (xxxx).
 const _sbRaw = (process.env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
 const SUPABASE_URL = !_sbRaw ? '' : /^https?:\/\//i.test(_sbRaw) ? _sbRaw : `https://${_sbRaw}.supabase.co`;
@@ -799,12 +798,17 @@ async function handlePicksApi(req, res, reqUrl) {
       // (/api/picks/bars), which keeps a restore into a fresh browser small and quick.
       // ?full=1 returns everything.
       const full = reqUrl.searchParams.get('full') === '1';
+      // ?charts=0 returns the pick list with no chart data (small and quick, for slow connections).
+      const noCharts = reqUrl.searchParams.get('charts') === '0';
       const recentCut = encodeURIComponent(new Date(Date.now() - 31 * 24 * 60 * 60 * 1000).toISOString());
       const [pickRows, barRows] = await Promise.all([
         sbSelectAll('picks', '&order=starred_at.asc'),
-        sbSelectAll('pick_bars', full ? '' : `&starred_at=gte.${recentCut}`),
+        noCharts
+          ? sbSelectAll('pick_bars', '&order=ticker.asc,starred_at.asc',
+              'ticker,starred_at,name:bars->>name,price:bars->price,sectorBonus:bars->sectorBonus,sectorName:bars->>sectorName')
+          : sbSelectAll('pick_bars', full ? '' : `&starred_at=gte.${recentCut}`),
       ]);
-      const barsByKey = new Map(barRows.map(b => [`${b.ticker}|${msOf(b.starred_at)}`, b.bars || {}]));
+      const barsByKey = new Map(barRows.map(b => [`${b.ticker}|${msOf(b.starred_at)}`, noCharts ? b : (b.bars || {})]));
       const picks = { 1: [], 2: [], ph: [] };
       pickRows.forEach(p => {
         const starredAt = msOf(p.starred_at);
@@ -866,24 +870,25 @@ async function handlePicksApi(req, res, reqUrl) {
       return send(200, { saved: pickRows.length });
     }
 
+    // Old pages (still open in a tab) call this to delete every cloud pick they don't have,
+    // which wiped picks starred on other devices. It now deletes nothing.
     if (route === '/api/picks/reconcile' && req.method === 'POST') {
-      const { keep } = await readJsonBody(req);
-      // Safety: an empty list would wipe everything (e.g. a fresh browser with no picks yet), so refuse.
-      if (!Array.isArray(keep) || keep.length === 0) return send(200, { deleted: 0, skipped: 'empty list' });
-      const keepKeys = new Set(keep.map(k => `${k.setupId}|${k.ticker}|${msOf(iso(k.starredAt))}`));
-      const stored = await sbSelectAll('picks', '&order=id.asc', 'id,setup_id,ticker,starred_at');
+      return send(200, { deleted: 0, skipped: 'retired' });
+    }
+
+    // Delete only the picks the user actually removed.
+    if (route === '/api/picks/delete' && req.method === 'POST') {
+      const { remove } = await readJsonBody(req);
+      if (!Array.isArray(remove)) return send(400, { error: 'remove must be a list' });
       let deleted = 0;
-      for (const p of stored) {
-        if (keepKeys.has(`${p.setup_id}|${p.ticker}|${msOf(p.starred_at)}`)) continue;
-        await sb('DELETE', `picks?id=eq.${p.id}`);
+      for (const k of remove) {
+        if (!k || !k.ticker || !k.starredAt || k.setupId === undefined) continue;
+        const match = `ticker=eq.${encodeURIComponent(k.ticker)}&starred_at=eq.${encodeURIComponent(iso(k.starredAt))}`;
+        await sb('DELETE', `picks?setup_id=eq.${encodeURIComponent(String(k.setupId))}&${match}`);
         deleted++;
-      }
-      // Drop chart data no remaining pick points at.
-      const livePicks = new Set((await sbSelectAll('picks', '&order=id.asc', 'ticker,starred_at')).map(p => `${p.ticker}|${msOf(p.starred_at)}`));
-      for (const b of await sbSelectAll('pick_bars', '&order=ticker.asc,starred_at.asc', 'ticker,starred_at')) {   // ids only: never download chart data here
-        if (!livePicks.has(`${b.ticker}|${msOf(b.starred_at)}`)) {
-          await sb('DELETE', `pick_bars?ticker=eq.${encodeURIComponent(b.ticker)}&starred_at=eq.${encodeURIComponent(b.starred_at)}`);
-        }
+        // Drop the chart data only if no other setup still has this pick.
+        const still = await sb('GET', `picks?select=id&${match}&limit=1`);
+        if (!still.length) await sb('DELETE', `pick_bars?${match}`);
       }
       return send(200, { deleted });
     }

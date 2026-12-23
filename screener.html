@@ -13368,6 +13368,14 @@ function importMyPicks(payload, { quiet = false } = {}) {
 // ============================================================
 let _cloudSyncTimer = null, _cloudSyncBusy = false, _cloudSyncAgain = false;
 const CLOUD_SYNCED_KEY = 'cts_cloud_synced_keys';
+const CLOUD_DELETED_KEY = 'cts_cloud_deleted_keys';   // removed here, not yet deleted in the cloud
+
+function _cloudDeleted() {
+  try { return new Set(JSON.parse(localStorage.getItem(CLOUD_DELETED_KEY) || '[]')); } catch { return new Set(); }
+}
+function _cloudSetDeleted(set) {
+  try { localStorage.setItem(CLOUD_DELETED_KEY, JSON.stringify([...set])); } catch {}
+}
 
 function _cloudKey(sid, p) { return `${sid}|${p.ticker}|${p.starredAt}`; }
 
@@ -13380,6 +13388,18 @@ async function cloudSyncPush() {
   if (_cloudSyncBusy) { _cloudSyncAgain = true; return; }
   _cloudSyncBusy = true;
   try {
+    // Delete from the cloud only what was removed here. Kept until the server confirms.
+    const removed = [..._cloudDeleted()];
+    for (let i = 0; i < removed.length; i += 25) {
+      const keys = removed.slice(i, i + 25);
+      const r = await fetch('/api/picks/delete', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ remove: keys.map(k => { const [setupId, ticker, at] = k.split('|'); return { setupId, ticker, starredAt: Number(at) }; }) }),
+      });
+      if (!r.ok) throw new Error(`delete ${r.status}`);
+      const left = _cloudDeleted(); keys.forEach(k => left.delete(k)); _cloudSetDeleted(left);
+    }
+
     let synced = new Set();
     try { synced = new Set(JSON.parse(localStorage.getItem(CLOUD_SYNCED_KEY) || '[]')); } catch {}
 
@@ -13399,14 +13419,6 @@ async function cloudSyncPush() {
       // Save progress after every batch so an interrupted upload resumes where it stopped.
       try { localStorage.setItem(CLOUD_SYNCED_KEY, JSON.stringify([...synced])); } catch {}
     }
-
-    // Tell the cloud which picks still exist, so ones you removed here are removed there too.
-    const keep = all.map(({ sid, p }) => ({ setupId: sid, ticker: p.ticker, starredAt: p.starredAt }));
-    const r2 = await fetch('/api/picks/reconcile', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ keep }),
-    });
-    if (!r2.ok) throw new Error(`reconcile ${r2.status}`);
 
     const liveKeys = new Set(all.map(({ sid, p }) => _cloudKey(sid, p)));
     try { localStorage.setItem(CLOUD_SYNCED_KEY, JSON.stringify([...synced].filter(k => liveKeys.has(k)))); } catch {}
@@ -13474,9 +13486,11 @@ async function cloudWatchlistsSync() {
 async function cloudSyncPull() {
   cloudWatchlistsSync();
   try {
-    const r = await fetch('/api/picks');
+    const r = await fetch('/api/picks?charts=0');   // list only; charts load on demand
     if (!r.ok) return;                       // not configured or offline — carry on with local picks
     const payload = await r.json();
+    const gone = _cloudDeleted();            // removed here but not yet in the cloud: don't bring them back
+    MY_PICKS_SETUP_IDS.forEach(sid => { payload.picks[sid] = (payload.picks[sid] || []).filter(p => !gone.has(_cloudKey(sid, p))); });
     const before = MY_PICKS_SETUP_IDS.reduce((n, sid) => n + loadLiked(sid).length, 0);
     const cloudTotal = MY_PICKS_SETUP_IDS.reduce((n, sid) => n + ((payload.picks[sid] || []).length), 0);
     if (cloudTotal) {
@@ -13485,11 +13499,6 @@ async function cloudSyncPull() {
       try { synced = new Set(JSON.parse(localStorage.getItem(CLOUD_SYNCED_KEY) || '[]')); } catch {}
       MY_PICKS_SETUP_IDS.forEach(sid => (payload.picks[sid] || []).forEach(p => synced.add(_cloudKey(sid, p))));
       try { localStorage.setItem(CLOUD_SYNCED_KEY, JSON.stringify([...synced])); } catch {}
-      // Old picks come down without their chart history (loaded on demand), so a fresh browser doesn't fill up.
-      MY_PICKS_SETUP_IDS.forEach(sid => (payload.picks[sid] || []).forEach(p => {
-        if (!_isArchivedPick(p.starredAt)) return;
-        ['dailyBars', 'weeklyBars', 'monthlyBars'].forEach(f => { p[f] = (p[f] || []).slice(-1); });
-      }));
       importMyPicks(payload, { quiet: true });
     }
     const after = MY_PICKS_SETUP_IDS.reduce((n, sid) => n + loadLiked(sid).length, 0);
@@ -13553,7 +13562,7 @@ async function cloudRehydrateNewest() {
   try {
     const bySetup = new Map();
     cloudProtectedPicks().forEach(({ sid, p }) => {
-      if ((p.dailyBars || []).length >= 5 || !_isArchivedPick(p.starredAt)) return;   // already local (or recent: always local)
+      if ((p.dailyBars || []).length >= 5) return;   // already local
       if (!bySetup.has(sid)) bySetup.set(sid, []);
       bySetup.get(sid).push(p);
     });
@@ -13578,7 +13587,7 @@ async function cloudRehydrateNewest() {
 const _cloudBarsCache = new Map(); // "ticker|starredAt" -> { dailyBars, weeklyBars, monthlyBars }
 const _cloudBarsInflight = new Map(); // requests currently on the way
 async function cloudBarsFor(entry, container) {
-  if ((entry.dailyBars || []).length >= 5 || !_isArchivedPick(entry.starredAt)) return entry;
+  if ((entry.dailyBars || []).length >= 5) return entry;
   const key = `${entry.ticker}|${entry.starredAt}`;
   let bars = _cloudBarsCache.get(key);
   if (!bars) {
@@ -13605,7 +13614,7 @@ async function cloudBarsFor(entry, container) {
 // Fetches the cloud charts for every old pick on the page at once (12 at a time), so the
 // charts below can draw instantly instead of waiting on the cloud 4 picks at a time.
 async function cloudPrefetchBars(entries) {
-  const need = entries.filter(e => (e.dailyBars || []).length < 5 && _isArchivedPick(e.starredAt)
+  const need = entries.filter(e => (e.dailyBars || []).length < 5
     && !_cloudBarsCache.has(`${e.ticker}|${e.starredAt}`));
   let next = 0;
   const worker = async () => { while (next < need.length) { const e = need[next++]; await cloudBarsFor(e, null); } };
@@ -13618,10 +13627,18 @@ let _origSaveLikedRef = (...a) => saveLiked(...a);
   const _origSaveLiked = saveLiked, _origSaveLikedBatch = saveLikedBatch;
   _origSaveLikedRef = _origSaveLiked;
   // If the browser says "full", free the space old picks use (when they're safely in the cloud) and try once more.
-  saveLiked = function () {
+  saveLiked = function (setupId, arr, opts) {
+    // gc:true means picks are being removed: note which, so only those are deleted from the cloud.
+    const before = opts && opts.gc && !opts.keepCloud ? loadLiked(setupId).map(p => _cloudKey(setupId, p)) : [];
     let ok = _origSaveLiked.apply(this, arguments);
     if (!ok && cloudEvictOldHistory()) ok = _origSaveLiked.apply(this, arguments);
-    if (ok) cloudSyncSoon();
+    if (ok) {
+      const gone = _cloudDeleted(), now = new Set(arr.map(p => _cloudKey(setupId, p)));
+      before.forEach(k => { if (!now.has(k)) gone.add(k); });
+      now.forEach(k => gone.delete(k));
+      _cloudSetDeleted(gone);
+      cloudSyncSoon();
+    }
     return ok;
   };
   saveLikedBatch = function () {
@@ -13784,7 +13801,8 @@ async function sgoStarPick(ticker) {
 }
 
 function clearLiked() {
-  getPickSetupIds().forEach(sid => saveLiked(sid, [], { gc: true }));
+  // keepCloud: CLEAR has no confirmation, so the cloud copy stays and comes back on reload.
+  getPickSetupIds().forEach(sid => saveLiked(sid, [], { gc: true, keepCloud: true }));
   results.forEach(r => { r.isStarred = false; r.prefBonus = 0; r.prefSim = 0; });
   // Also reset adapted weights if active
   if (_weightsAdapted) {
