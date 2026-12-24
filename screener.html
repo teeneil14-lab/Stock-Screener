@@ -19780,5 +19780,40 @@ function usInit() {
     </div>
   </div>
 </div>
+<script id="touch-scrollpos">
+// iOS/iPadOS hide native scrollbars and ignore ::-webkit-scrollbar styling, so draw a position bar (display only).
+(() => {
+  if (!(window.CSS && CSS.supports('-webkit-touch-callout', 'none'))) return;
+  const bars = ['results-area', 'm-scroll'].map(id => {
+    const track = document.createElement('div'), thumb = document.createElement('div');
+    track.className = 'touch-scrollpos';
+    track.setAttribute('aria-hidden', 'true');
+    track.style.cssText = 'position:fixed;width:6px;border-radius:3px;background:rgba(128,128,128,.22);pointer-events:none;z-index:50;display:none';
+    thumb.style.cssText = 'position:absolute;left:0;width:100%;border-radius:3px;background:rgba(90,90,90,.75)';
+    track.appendChild(thumb);
+    document.body.appendChild(track);
+    return { id, track, thumb };
+  });
+  const draw = () => bars.forEach(({ id, track, thumb }) => {
+    const el = document.getElementById(id);
+    const r = el && el.getBoundingClientRect();
+    let total = el ? el.scrollHeight : 0;
+    // phone My Picks loads 25 cards at a time: size the bar for the whole list, not just what is loaded
+    if (id === 'm-scroll' && M.moreObs && M.picksShown) total *= M.picksItems.length / M.picksShown;
+    // hidden, nothing to scroll, or covered by a popup/menu
+    const show = r && r.width && r.height > 40 && total > el.clientHeight + 1
+      && el.contains(document.elementFromPoint(r.right - 8, r.top + r.height / 2));
+    track.style.display = show ? 'block' : 'none';
+    if (!show) return;
+    const h = r.height - 8, th = Math.max(36, h * el.clientHeight / total);
+    const at = Math.min(1, Math.max(0, el.scrollTop / (total - el.clientHeight)));
+    Object.assign(track.style, { left: (r.right - 8) + 'px', top: (r.top + 4) + 'px', height: h + 'px' });
+    Object.assign(thumb.style, { height: th + 'px', top: (h - th) * at + 'px' });
+  });
+  document.addEventListener('scroll', () => requestAnimationFrame(draw), { capture: true, passive: true });
+  window.addEventListener('resize', draw);
+  setInterval(draw, 250); // catches new results, tab switches and popups
+})();
+</script>
 </body>
 </html>
