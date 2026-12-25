@@ -5366,7 +5366,96 @@ window.addEventListener('DOMContentLoaded', () => {
   if (!window.MOBILE_APP) { renderPSESectorStripFromStorage();
   refreshPSESectorRolling(); }
   initHoverChartPreview();
+  setTimeout(restoreScanSession, 500);
 });
+
+
+// ============================================================
+//  SCAN SESSION — survives the browser killing the page (iPad home-screen app)
+//  Saved once when a US scan finishes (never while scrolling); restored on next launch.
+//  Stored in IndexedDB (localStorage is too small); bars packed as number arrays.
+// ============================================================
+const _SESS_KEY = 'us-scan', _SESS_MAX_AGE = 12 * 3600 * 1000;
+function _sessDB() {
+  return new Promise((res, rej) => {
+    const q = indexedDB.open('screener-session', 1);
+    q.onupgradeneeded = () => q.result.createObjectStore('kv');
+    q.onsuccess = () => res(q.result);
+    q.onerror = () => rej(q.error);
+  });
+}
+async function _sessPut(val) {
+  const db = await _sessDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction('kv', 'readwrite');
+    tx.objectStore('kv').put(val, _SESS_KEY);
+    tx.oncomplete = () => { db.close(); res(); };
+    tx.onerror = tx.onabort = () => { db.close(); rej(tx.error); };
+  });
+}
+async function _sessGet() {
+  const db = await _sessDB();
+  return new Promise((res, rej) => {
+    const rq = db.transaction('kv').objectStore('kv').get(_SESS_KEY);
+    rq.onsuccess = () => { db.close(); res(rq.result); };
+    rq.onerror = () => { db.close(); rej(rq.error); };
+  });
+}
+const _packBars   = a => Array.isArray(a) ? a.map(b => [b.t, b.o, b.h, b.l, b.c, b.v]) : a;
+const _unpackBars = a => Array.isArray(a) ? a.map(x => ({ t: x[0], o: x[1], h: x[2], l: x[3], c: x[4], v: x[5] })) : a;
+
+async function saveScanSession(setup) {
+  try {
+    if (!window.indexedDB || window.MOBILE_APP || marketMode !== 'US' || !results.length) return;
+    const rec = {
+      savedAt: Date.now(), setup,
+      tickers: tickers.slice(),
+      scanSummaryHTML,
+      spx: _packBars(cachedSPXBars),
+      results: results.map(r => {
+        const o = { ...r, daily: _packBars(r.daily), weekly: _packBars(r.weekly), monthly: _packBars(r.monthly) };
+        delete o.spxDaily; delete o._daily;
+        return o;
+      }),
+      // removed-by-filter names: keep ticker/name/reason only (their mini-charts won't draw after a restore)
+      filteredOut: filteredOut.map(f => {
+        const o = { ...f }; delete o.daily; delete o.weekly; delete o.monthly; delete o.spxDaily; delete o._daily;
+        return o;
+      }),
+    };
+    await _sessPut(rec);
+  } catch (e) { console.warn('[session] save failed:', e && e.message); }
+}
+
+async function restoreScanSession() {
+  try {
+    if (!window.indexedDB || window.MOBILE_APP || marketMode !== 'US' || results.length) return;
+    const rec = await _sessGet();
+    if (!rec || !rec.results || !rec.results.length || Date.now() - rec.savedAt > _SESS_MAX_AGE) return;
+    if (results.length || marketMode !== 'US') return;          // user already started something
+    if (rec.setup !== currentSetup) setSetup(rec.setup);
+    cachedSPXBars = _unpackBars(rec.spx) || null;
+    rec.results.forEach(r => {
+      r.daily = _unpackBars(r.daily); r.weekly = _unpackBars(r.weekly); r.monthly = _unpackBars(r.monthly);
+      r.spxDaily = cachedSPXBars;
+    });
+    tickers = rec.tickers; results = rec.results; filteredOut = rec.filteredOut || [];
+    scanSummaryHTML = rec.scanSummaryHTML || '';
+    activeRow = 0;
+    autoRestoreStars();
+    computeAllSimilarityBonuses();
+    renderPatternPanel();
+    applySortToResults();
+    renderResults();
+    document.getElementById('result-count-label').innerHTML = scanSummaryHTML;
+    document.getElementById('list-count-label').textContent = results.length + ' tickers';
+    document.getElementById('download-btn').style.display = '';
+    updateTickerDisplay();
+    loadChart(results[0]);
+    const mins = Math.round((Date.now() - rec.savedAt) / 60000);
+    showToast(`Restored your last scan (${mins < 60 ? mins + ' min' : Math.round(mins / 60) + ' h'} ago)`, 'info');
+  } catch (e) { console.warn('[session] restore failed:', e && e.message); }
+}
 
 function startClock() {
   const tick = () => {
@@ -6551,6 +6640,7 @@ async function runScan() {
     if (results.length) {
       document.getElementById('download-btn').style.display = '';
       loadChart(results[0]);
+      if (scanMarketMode === 'US') setTimeout(() => saveScanSession(scanSetup), 2000);
       const todayScanStr = new Date().toLocaleDateString('en-CA');
       const avgScanScore = Math.round(results.reduce((sum, r) => sum + (r.score || 0), 0) / results.length);
       saveScanAvg(scanSetup, todayScanStr, avgScanScore, results.length);
@@ -6731,12 +6821,21 @@ async function fetchYF(ticker, range, interval) {
     if (!result) throw new Error('No chart data');
     const data = parseYFResult(result);
     _yfCache.set(key, { data, ts: Date.now() });
+    _yfPrune();
     return data;
   })();
   _yfInflight.set(key, p);
   try { return await p; } finally { _yfInflight.delete(key); }
 }
 const _yfInflight = new Map();
+// Keep the cache small: drop expired entries and cap the count (oldest first) so a big scan
+// doesn't pin every ticker's price history in memory (iPad Safari kills the page when it runs out).
+const _YF_CACHE_MAX = 60;
+function _yfPrune() {
+  const now = Date.now();
+  for (const [k, v] of _yfCache) if (now - v.ts >= _YF_CACHE_TTL) _yfCache.delete(k);
+  while (_yfCache.size > _YF_CACHE_MAX) _yfCache.delete(_yfCache.keys().next().value);
+}
 
 // Convert Yahoo Finance chart result into an array of { t, o, h, l, c, v } bars
 function parseYFResult(result) {
@@ -7253,9 +7352,9 @@ function renderResults() {
   }
 
   area.innerHTML = buildRankHeader() + `
-  <div id="vs-top" style="will-change:transform"></div>
+  <div id="vs-top"></div>
   <div id="vs-rows"></div>
-  <div id="vs-bot" style="will-change:transform"></div>`;
+  <div id="vs-bot"></div>`;
 
   area.removeEventListener('scroll', _vsOnScroll);
   area.addEventListener('scroll', _vsOnScroll, { passive: true });
@@ -19812,7 +19911,7 @@ function usInit() {
   });
   document.addEventListener('scroll', () => requestAnimationFrame(draw), { capture: true, passive: true });
   window.addEventListener('resize', draw);
-  setInterval(draw, 250); // catches new results, tab switches and popups
+  setInterval(() => { if (!document.hidden) draw(); }, 1000); // catches new results, tab switches and popups (scrolling redraws instantly via the scroll listener)
 })();
 </script>
 </body>
