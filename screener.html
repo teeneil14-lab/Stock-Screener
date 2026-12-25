@@ -5375,7 +5375,31 @@ window.addEventListener('DOMContentLoaded', () => {
 //  Saved once when a US scan finishes (never while scrolling); restored on next launch.
 //  Stored in IndexedDB (localStorage is too small); bars packed as number arrays.
 // ============================================================
-const _SESS_KEY = 'us-scan', _SESS_MAX_AGE = 12 * 3600 * 1000;
+const _SESS_KEY = 'us-scan';
+// First US market open (9:30 New York time, weekdays; holidays ignored) after the given time.
+function _nextUSOpenAfter(ts) {
+  const fmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour12: false,
+    year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', weekday: 'short' });
+  const parts = t => Object.fromEntries(fmt.formatToParts(new Date(t)).map(p => [p.type, p.value]));
+  const p0 = parts(ts);
+  let day = Date.UTC(+p0.year, +p0.month - 1, +p0.day);      // midnight UTC of the New York calendar date
+  for (let i = 0; i < 10; i++, day += 86400000) {
+    for (const utcHour of [13, 14]) {                       // 9:30 ET is 13:30Z (summer) or 14:30Z (winter)
+      const t = day + utcHour * 3600000 + 30 * 60000;
+      const p = parts(t);
+      if (p.weekday !== 'Sat' && p.weekday !== 'Sun' && +p.hour % 24 === 9 && +p.minute === 30 && t > ts) return t;
+    }
+  }
+  return ts + 24 * 3600000;                                 // fallback
+}
+async function _sessDelete() {
+  try {
+    const db = await _sessDB();
+    const tx = db.transaction('kv', 'readwrite');
+    tx.objectStore('kv').delete(_SESS_KEY);
+    tx.oncomplete = tx.onabort = () => db.close();
+  } catch {}
+}
 function _sessDB() {
   return new Promise((res, rej) => {
     const q = indexedDB.open('screener-session', 1);
@@ -5431,7 +5455,9 @@ async function restoreScanSession() {
   try {
     if (!window.indexedDB || window.MOBILE_APP || marketMode !== 'US' || results.length) return;
     const rec = await _sessGet();
-    if (!rec || !rec.results || !rec.results.length || Date.now() - rec.savedAt > _SESS_MAX_AGE) return;
+    if (!rec) return;
+    // Expires at the first US market open after the scan was saved; an expired scan is deleted.
+    if (!rec.results || !rec.results.length || Date.now() >= _nextUSOpenAfter(rec.savedAt)) { _sessDelete(); return; }
     if (results.length || marketMode !== 'US') return;          // user already started something
     if (rec.setup !== currentSetup) setSetup(rec.setup);
     cachedSPXBars = _unpackBars(rec.spx) || null;
