@@ -4345,6 +4345,7 @@
             <button class="view-btn active" id="btn-range-6m"  onclick="setChartRange('6M')"  title="6-month view">6M</button>
             <button class="view-btn" id="btn-range-12m" onclick="setChartRange('12M')" title="1-year view">1Y</button>
             <span style="width:1px;height:14px;background:var(--border2);display:inline-block;margin:0 3px"></span>
+            <button class="view-btn" id="btn-chart-source" onclick="toggleChartSource()" title="Switch to TradingView charts" style="display:none">TV</button>
             <button class="view-btn" id="btn-toggle-info-bar" onclick="toggleChartInfoBar()" title="Show/hide score bar">INFO</button>
             <button class="view-btn" id="btn-hide-chart" onclick="togglePane('chart')">↓ HIDE CHART</button>
           </div>
@@ -8303,6 +8304,142 @@ const DEFAULT_STUDIES = [
   "STD;Moving_Average_Ribbon",
 ];
 
+// ============================================================
+//  BUILT-IN CHARTS (iPad only)
+//  iPad Safari can kill the page when TradingView frames are rebuilt on every tap.
+//  Here the charts are drawn in the page and reused: a tap only swaps their data.
+//  The TV button switches to TradingView until the page is reloaded.
+// ============================================================
+// iPadOS usually identifies itself as a Mac, so a "Mac" with a touchscreen is an iPad.
+const IS_IPAD = !window.MOBILE_APP && (/iPad/.test(navigator.userAgent) ||
+  (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1));
+let useNativeCharts = IS_IPAD;
+let _nat = null;   // { mode, box, panels: [{ iv, chart, candles, volume, lines, note }] }
+let _natSeq = 0;
+const NAT_FETCH  = { D: ['2y', '1d'], W: ['10y', '1wk'], M: ['max', '1mo'] };  // long enough for the 200 average
+const NAT_MONTHS = { '3M': { D: 4, W: 9, M: 40 }, '6M': { D: 7, W: 18, M: 84 }, '12M': { D: 13, W: 30, M: 150 } };
+const NAT_MAS    = [[20, '#f6c309'], [50, '#fb9800'], [100, '#fb6500'], [200, '#f60c0c']];
+
+function _natDestroy() {
+  if (!_nat) return;
+  _nat.panels.forEach(p => { try { p.chart.remove(); } catch {} });
+  _nat.box.remove();
+  _nat = null;
+}
+
+function _natBuild(wrap, intervals) {
+  _natDestroy();
+  wrap.innerHTML = '';
+  const panels = intervals.map(iv => {
+    const el = document.createElement('div');
+    el.className = 'tv-panel';
+    const lbl = document.createElement('div');
+    lbl.className = 'tv-panel-label';
+    lbl.textContent = INTERVAL_LABEL[iv];
+    const body = document.createElement('div');
+    body.className = 'tv-panel-body';
+    const host = document.createElement('div');
+    host.style.cssText = 'position:absolute;top:0;left:0;right:0;bottom:0;';
+    const note = document.createElement('div');
+    note.style.cssText = 'position:absolute;top:8px;left:10px;z-index:3;font-size:11px;color:var(--text2);pointer-events:none;';
+    body.append(host, note);
+    el.append(lbl, body);
+    wrap.appendChild(el);
+    const chart = LightweightCharts.createChart(host, {
+      autoSize: true,
+      layout: { background: { color: '#ffffff' }, textColor: '#6b7280' },
+      grid: { vertLines: { color: 'rgba(46,46,46,0.06)' }, horzLines: { color: 'rgba(46,46,46,0.06)' } },
+      rightPriceScale: { borderColor: '#e5e7eb' },
+      timeScale: { borderColor: '#e5e7eb' },
+    });
+    const candles = chart.addCandlestickSeries({
+      upColor: '#089981', downColor: '#f23645', borderVisible: false,
+      wickUpColor: '#089981', wickDownColor: '#f23645',
+    });
+    const volume = chart.addHistogramSeries({ priceScaleId: 'vol', priceFormat: { type: 'volume' }, lastValueVisible: false, priceLineVisible: false });
+    chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
+    const line = color => chart.addLineSeries({ color, lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+    const lines = [...NAT_MAS.map(([, c]) => line(c)), line('rgba(41,98,255,0.55)'), line('rgba(41,98,255,0.55)')];
+    const panel = { iv, chart, candles, volume, lines, note, range: null };
+    // Re-apply the zoom whenever the chart gets (or changes) its size
+    chart.timeScale().subscribeSizeChange(() => { if (panel.range) chart.timeScale().setVisibleLogicalRange(panel.range); });
+    return panel;
+  });
+  _nat = { mode: chartMode, box: wrap.firstElementChild, panels };
+}
+
+function _natFill(p, rawBars) {
+  const seen = new Set();
+  const bars = (rawBars || []).filter(b => b && b.c > 0)
+    .map(b => ({ time: new Date(b.t).toISOString().slice(0, 10), open: b.o ?? b.c, high: b.h ?? b.c, low: b.l ?? b.c, close: b.c, v: b.v || 0 }))
+    .sort((a, b) => a.time < b.time ? -1 : a.time > b.time ? 1 : 0)
+    .filter(b => !seen.has(b.time) && seen.add(b.time));
+  p.candles.setData(bars);
+  p.volume.setData(bars.map(b => ({ time: b.time, value: b.v, color: b.close >= b.open ? 'rgba(8,153,129,0.35)' : 'rgba(242,54,69,0.35)' })));
+  NAT_MAS.forEach(([n], k) => {
+    const out = []; let sum = 0;
+    bars.forEach((b, i) => {
+      sum += b.close;
+      if (i >= n) sum -= bars[i - n].close;
+      if (i >= n - 1) out.push({ time: b.time, value: sum / n });
+    });
+    p.lines[k].setData(out);
+  });
+  const up = [], dn = [];
+  for (let i = 19; i < bars.length; i++) {
+    const c = bars.slice(i - 19, i + 1).map(b => b.close);
+    const m = c.reduce((a, b) => a + b, 0) / 20;
+    const sd = Math.sqrt(c.reduce((a, b) => a + (b - m) ** 2, 0) / 20);
+    up.push({ time: bars[i].time, value: m + 2 * sd });
+    dn.push({ time: bars[i].time, value: m - 2 * sd });
+  }
+  p.lines[4].setData(up);
+  p.lines[5].setData(dn);
+  p.range = null;
+  if (!bars.length) return;
+  const perMonth = { D: 21, W: 4.35, M: 1 }[p.iv];
+  const want = Math.round((NAT_MONTHS[chartRange] || NAT_MONTHS['6M'])[p.iv] * perMonth);
+  p.range = { from: Math.max(0, bars.length - want) - 0.5, to: bars.length + 2 };
+  p.chart.timeScale().setVisibleLogicalRange(p.range);
+}
+
+function loadNativeChart(stock) {
+  const wrap = document.getElementById('tv-widget-wrap');
+  if (!_nat || _nat.mode !== chartMode || !_nat.box.isConnected) {
+    _natBuild(wrap, [].concat(CHART_INTERVALS[chartMode]));
+    fitChartLayout();
+  }
+  const seq = ++_natSeq;
+  _nat.panels.forEach(async p => {
+    const have = { D: stock.daily, W: stock.weekly, M: stock.monthly }[p.iv];
+    p.note.textContent = have ? '' : 'Loading…';
+    _natFill(p, have);                       // draw at once with the scan's data
+    try {
+      const [range, interval] = NAT_FETCH[p.iv];
+      const { bars } = await fetchYF(toYFTicker(stock.ticker), range, interval);
+      if (seq !== _natSeq) return;           // another stock was tapped meanwhile
+      p.note.textContent = '';
+      _natFill(p, bars);
+    } catch (e) {
+      if (seq === _natSeq && !have) p.note.textContent = `No ${INTERVAL_LABEL[p.iv]} data for ${stock.ticker}`;
+    }
+  });
+}
+
+function toggleChartSource() {
+  useNativeCharts = !useNativeCharts;
+  _natDestroy();
+  lastChartKey = '';
+  const btn = document.getElementById('btn-chart-source');
+  if (btn) btn.classList.toggle('active', !useNativeCharts);
+  document.getElementById('chart-mode-label').textContent = useNativeCharts ? 'CHART' : 'TRADINGVIEW';
+  if (currentChartStock) loadChart(currentChartStock);
+}
+if (IS_IPAD) {
+  document.getElementById('btn-chart-source').style.display = '';
+  document.getElementById('chart-mode-label').textContent = 'CHART';
+}
+
 let currentChartStock = null; // whichever stock the chart is showing (incl. filtered-out ones)
 function loadChart(stock) {
   if (!stock || window.MOBILE_APP) return;   // phone version has no TradingView pane
@@ -8324,6 +8461,7 @@ function loadChart(stock) {
   }
 
   document.getElementById('chart-symbol-label').textContent = symbol;
+  if (useNativeCharts) { loadNativeChart(stock); return; }
 
   const wrap      = document.getElementById('tv-widget-wrap');
   const intervals = Array.isArray(CHART_INTERVALS[chartMode])
@@ -10802,7 +10940,7 @@ function switchMarket(mode) {
 
   // Update chart pane header label and clear PSE bar cache + lastChartKey
   const modeLbl = document.getElementById('chart-mode-label');
-  if (modeLbl) modeLbl.textContent = mode === 'PH' ? 'PSE CHART' : 'TRADINGVIEW';
+  if (modeLbl) modeLbl.textContent = mode === 'PH' ? 'PSE CHART' : useNativeCharts ? 'CHART' : 'TRADINGVIEW';
   _pseBarsCache = {};
   lastChartKey  = '';
 
